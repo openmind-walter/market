@@ -27,11 +27,11 @@ To configure the application, follow these steps:
 
 
 
-### Server Configuration
+### Server  port Configuration
 
 `SERVER_PORT`: The port number on which the server will run.
 
-- ### API Serrver URL Configuration
+- ### Bf Rest Server URL Configuration
 BF_REST_SERVER_UR: URL
 
 
