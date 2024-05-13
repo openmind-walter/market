@@ -29,10 +29,10 @@ To configure the application, follow these steps:
 
 ### Server Configuration
 
-- `SERVER_PORT`: The port number on which the server will run.
+`SERVER_PORT`: The port number on which the server will run.
 
 - ### API Serrver URL Configuration
--BF_REST_SERVER_UR: URL
+BF_REST_SERVER_UR: URL
 
 
 
