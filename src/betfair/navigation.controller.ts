@@ -1,0 +1,46 @@
+import { Controller, Get, Param } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { ApiMessage, ApiResponseDto } from 'src/common';
+import { NavigationService } from './services/navigation.service';
+
+
+@ApiTags('Navigation')
+@Controller('navigation')
+export class NavigationController {
+  constructor(  private  navigationService:NavigationService){}
+  @Get('sports')
+  async getSports()
+  {
+    try {
+      const data = await this.navigationService.getSports();
+      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+    }
+  }
+
+
+  @Get('sports/:id')
+  async getSport(@Param('id') id: string)
+  {
+    try {
+      const data = await this.navigationService.getSport(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+    }
+  }
+
+  @Get('group/:id')
+  async getGroup(@Param('id') id: string)
+  {
+    try {
+      const data = await await  this.navigationService.getGroup(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+    }
+
+  }
+
+}

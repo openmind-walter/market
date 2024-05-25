@@ -19,14 +19,14 @@ export class MarketCatalogService {
 
 
   async getSportsMatchOddsAndWinHighlights(
-    maxResults = 100,
-    marketStartTime?: Date,
-    eventTypeId?:string
+    maxResults ,
+    local,
+    eventTypeId?:string,
   ) {
     try {
       const params = {
         maxResults,
-        marketStartTime: marketStartTime ? marketStartTime.toISOString() : undefined,
+        local,
         eventTypeId,
       };
       const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`

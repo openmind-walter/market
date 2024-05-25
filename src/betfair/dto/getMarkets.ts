@@ -13,4 +13,7 @@ export class GetSportsMatchOddsAndWinHighlightsQueryDto {
 
   @ApiPropertyOptional({ type: String, description: 'Event Type ID' })
   eventTypeId?: string;
+
+  @ApiPropertyOptional({ type: String, description: 'Local' })
+  local?:string;
 }
