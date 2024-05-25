@@ -17,6 +17,13 @@ export class BetfairController {
     private marketCatalogService: MarketCatalogService,
   ) { }
 
+    /**
+   * Retrieves the market catalogue for aspecific market IDs.
+   *
+   * @param marketIds The IDs of the market.
+   * @param locale Optional. The locale of the market.
+   * @returns The market catalogue for the specified market ID.
+   */
   @Get('market_status')
   async getMarkets(@Query('ids') ids: string) {
     try {
@@ -35,18 +42,21 @@ export class BetfairController {
   }
 
 
-
+ /**
+   * Retrieves cached market catalogs from Redis.
+   * @param local Locale for the request.
+   * @returns A list of market catalogs.
+   */
 
   @Get('sportsMatchOddsAndWinHighlights')
   async getSportsMatchOddsAndWinHighlights(
     @Query() dto: GetSportsMatchOddsAndWinHighlightsQueryDto,
   ) {
     try {
-      const { maxResults, marketStartTime ,eventTypeId } = dto;
+      const { maxResults, local ,eventTypeId } = dto;
       const response =
         await this.marketCatalogService.getSportsMatchOddsAndWinHighlights(
-          maxResults ? maxResults : undefined,
-          marketStartTime ? marketStartTime : undefined,
+          maxResults ? maxResults : undefined,local,
           eventTypeId
         );
       return new ApiResponseDto(ApiMessage.SUCCESS, response);

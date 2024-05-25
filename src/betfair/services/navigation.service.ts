@@ -1,0 +1,87 @@
+import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import axios from 'axios';
+import { LoggerService } from 'src/common/logger.service';
+
+@Injectable()
+export class NavigationService {
+  constructor(
+    private  configService:ConfigService,
+     private logger: LoggerService,
+   ) {}
+
+   bf_rest_SERVER_URL='BF_REST_SERVER_URL'
+
+
+
+
+  /**
+   * Fetches sport details by sport ID and converts it to navigation menu format.
+   * @param {number | string} id - The ID of the sport to fetch details for.
+   * @returns {Promise<NavMenu>} A promise that resolves to a NavMenu object containing the sport details.
+   */
+async getSport(id){
+  try{
+    const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports/${id}`
+    const response = await axios.get(url);
+    return response?.data;
+  } catch (error) {
+    this.logger.error(
+      `Error   navigation getSport ${error}`,
+      NavigationService.name,
+    );
+  }
+}
+  /**
+   * Fetches group details by group ID and finds the event types grouped by the specified ID.
+   * @param {number | string} id - The ID of the group to fetch details for.
+   * @returns {Promise<any[]>} A promise that resolves to an array of event types grouped by the specified ID.
+   */
+async  getGroup(id)
+{
+  try{
+
+    const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/group/${id}`
+    const response = await axios.get(url);
+    return response?.data;
+  } catch (error) {
+    this.logger.error(
+      `Error   navigation getGroup ${error}`,
+      NavigationService.name,
+    );
+  }
+}
+
+
+ /**
+   * Fetches all sports and converts the event types to navigation menu format.
+   * @returns {Promise<NavMenu[]>} A promise that resolves to an array of NavMenu objects containing the sport details.
+   */
+async getSports() {
+  try {
+    const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`
+    const response = await axios.get(url);
+    return response?.data;
+  } catch (error) {
+    this.logger.error(
+      `Error   navigation getSports ${error}`,
+      NavigationService.name,
+    );
+  }
+}
+
+
+
+  }
+
+
+
+
+
+
+
+
+
+
+
+
