@@ -43,4 +43,16 @@ export class NavigationController {
 
   }
 
+  @Get('event/:id')
+  async getEvent(@Param('id') id: string)
+  {
+    try {
+      const data = await await  this.navigationService.getGroup(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+    }
+
+  }
+
 }

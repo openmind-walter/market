@@ -53,6 +53,25 @@ async  getGroup(id)
 }
 
 
+  /**
+   * Fetches group details by group ID and finds the event types grouped by the specified ID.
+   * @param {number | string} id - The ID of the group to fetch details for.
+   * @returns {Promise<any[]>} A promise that resolves to an array of  group types Market by the specified ID.
+   */
+  async  getEvent(id)
+  {
+    try{
+      const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event/${id}`
+      const response = await axios.get(url);
+      return response?.data;
+    } catch (error) {
+      this.logger.error(
+        `Error   navigation getGroup ${error}`,
+        NavigationService.name,
+      );
+    }
+  }
+
  /**
    * Fetches all sports and converts the event types to navigation menu format.
    * @returns {Promise<NavMenu[]>} A promise that resolves to an array of NavMenu objects containing the sport details.
