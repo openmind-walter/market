@@ -54,5 +54,18 @@ export class NavigationController {
     }
 
   }
+  
 
+  
+  @Get('event-market/:id')
+  async getEventMarket(@Param('id') id: string)
+  {
+    try {
+      const data = await await  this.navigationService.getEventMarkets(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+    }
+
+  }
 }
