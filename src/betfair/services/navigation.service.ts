@@ -24,7 +24,7 @@ async getSport(id){
   try{
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports/${id}`
     const response = await axios.get(url);
-    return response?.data;
+    return response?.data?.data;
   } catch (error) {
     this.logger.error(
       `Error   navigation getSport ${error}`,
@@ -43,7 +43,7 @@ async  getGroup(id)
 
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/group/${id}`
     const response = await axios.get(url);
-    return response?.data;
+    return response?.data?.data;
   } catch (error) {
     this.logger.error(
       `Error   navigation getGroup ${error}`,
@@ -63,7 +63,7 @@ async  getGroup(id)
     try{
       const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event/${id}`
       const response = await axios.get(url);
-      return response?.data;
+      return response?.data?.data;;
     } catch (error) {
       this.logger.error(
         `Error   navigation getGroup ${error}`,
@@ -80,7 +80,7 @@ async getSports() {
   try {
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`
     const response = await axios.get(url);
-    return response?.data;
+    return response?.data?.data;
   } catch (error) {
     this.logger.error(
       `Error   navigation getSports ${error}`,
@@ -93,7 +93,7 @@ async getSports() {
 async getEventMarkets(id) {
   const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event-market/${id}`
   const response = await axios.get(url);
-  return response?.data;
+  return response?.data?.data
 } catch (error) {
   this.logger.error(
     `Error   navigation  getEventMarkets ${error}`,
