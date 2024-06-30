@@ -1,7 +1,8 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { NavigationService } from './services/navigation.service';
+import { EventMarketFilter } from './dto/eventMarketFilter';
 
 
 @ApiTags('Navigation')
@@ -58,10 +59,10 @@ export class NavigationController {
 
   
   @Get('event-market/:id')
-  async getEventMarket(@Param('id') id: string)
+  async getEventMarket(@Param('id') id: string, @Query() eventMarketFilter:  EventMarketFilter)
   {
     try {
-      const data = await await  this.navigationService.getEventMarkets(id);
+      const data = await await  this.navigationService.getEventMarkets( id,eventMarketFilter?.local);
       return new ApiResponseDto(ApiMessage.SUCCESS,  data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, err?.message);
