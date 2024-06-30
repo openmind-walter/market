@@ -90,9 +90,12 @@ async getSports() {
 }
 
 
-async getEventMarkets(id) {
-  const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event-market/${id}`
-  const response = await axios.get(url);
+async getEventMarkets( id,local) {
+  const params = local ? { local } : {};
+  const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
+  const url = `${baseUrl}/navigation/event-market/${id}`;
+
+  const response = await axios.get(url, { params });
   return response?.data?.data
 } catch (error) {
   this.logger.error(

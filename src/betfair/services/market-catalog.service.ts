@@ -18,16 +18,13 @@ export class MarketCatalogService {
 
 
 
-  async getSportsMatchOddsAndWinHighlights(
-    maxResults ,
-    local,
-    eventTypeId?:string,
-  ) {
+  async getSportsMatchOddsAndWinHighlights(marktsFilter ) {
+    const  {maxResults, local , eventTypeId,marketStartTimeTo} = marktsFilter
     try {
       const params = {
         maxResults,
         local,
-        eventTypeId,
+        eventTypeId,marketStartTimeTo
       };
       const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`
       const response = await axios.get(url, { params });
@@ -51,10 +48,10 @@ export class MarketCatalogService {
    * @param locale Optional. The locale of the market.
    * @returns The market catalogue for the specified market ID.
    */
-  async getMarkets(marketIds: string[]) {
+  async getMarkets(marketIds: string[],local?) {
     try {
          const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
-         const params = {ids:marketIds.join(',')};
+         const params = {ids:marketIds.join(','),local};
          const response = await axios.get(url, { params });
          return  response?.data?.data? response.data?.data:[];
     } catch (error) {

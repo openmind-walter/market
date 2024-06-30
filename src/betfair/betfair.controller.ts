@@ -9,6 +9,7 @@ import { ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { GetSportsMatchOddsAndWinHighlightsQueryDto } from './dto/getMarkets';
 import { MarketCatalogService } from './services/market-catalog.service';
+import { MarketStatusFilter } from './dto/marketStatusFilter';
 
 @ApiTags('Betfair')
 @Controller('bf')
@@ -25,13 +26,13 @@ export class BetfairController {
    * @returns The market catalogue for the specified market ID.
    */
   @Get('market_status')
-  async getMarkets(@Query('ids') ids: string) {
+  async getMarkets(@Query()  marketStatusFilter:  MarketStatusFilter) {
     try {
-      const idArray = ids ? ids.split(',').map((id) => id) : [];
+      const idArray =  marketStatusFilter.ids ?  marketStatusFilter.ids.split(',').map((id) => id) : [];
       if (idArray.length === 0) {
         throw new NotFoundException('No valid IDs provided');
       }
-      const items = await this.marketCatalogService.getMarkets(idArray);
+      const items = await this.marketCatalogService.getMarkets(idArray,marketStatusFilter?.local);
       if (!items) {
         throw new NotFoundException(`Market with IDs not found`);
       }
@@ -53,12 +54,8 @@ export class BetfairController {
     @Query() dto: GetSportsMatchOddsAndWinHighlightsQueryDto,
   ) {
     try {
-      const { maxResults, local ,eventTypeId } = dto;
       const response =
-        await this.marketCatalogService.getSportsMatchOddsAndWinHighlights(
-          maxResults ? maxResults : undefined,local,
-          eventTypeId
-        );
+        await this.marketCatalogService.getSportsMatchOddsAndWinHighlights( dto );
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, err?.message);
