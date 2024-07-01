@@ -18,8 +18,8 @@ export class MarketCatalogService {
 
 
 
-  async getSportsMatchOddsAndWinHighlights(marktsFilter ) {
-    const  {maxResults, local , eventTypeId,marketStartTimeTo} = marktsFilter
+  async getSportsMatchOddsAndWinHighlights(marketsFilter ) {
+    const  {maxResults, local , eventTypeId,marketStartTimeTo} =marketsFilter 
     try {
       const params = {
         maxResults,

@@ -3,7 +3,7 @@ import { IsIn, IsOptional } from 'class-validator';
 
 export class GetSportsMatchOddsAndWinHighlightsQueryDto {
   @ApiPropertyOptional({ type: Date, description: 'Start time of the market' })
-  marketStartTime?: Date;
+  marketStartTimeTo?: Date;
 
   @ApiPropertyOptional({
     type: Number,
