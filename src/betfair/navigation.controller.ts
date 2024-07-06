@@ -8,64 +8,59 @@ import { EventMarketFilter } from './dto/eventMarketFilter';
 @ApiTags('Navigation')
 @Controller('navigation')
 export class NavigationController {
-  constructor(  private  navigationService:NavigationService){}
+  constructor(private navigationService: NavigationService) { }
   @Get('sports')
-  async getSports()
-  {
+  async getSports() {
     try {
       const data = await this.navigationService.getSports();
-      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+      return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
 
 
   @Get('sports/:id')
-  async getSport(@Param('id') id: string)
-  {
+  async getSport(@Param('id') id: string) {
     try {
       const data = await this.navigationService.getSport(id);
-      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+      return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
 
   @Get('group/:id')
-  async getGroup(@Param('id') id: string)
-  {
+  async getGroup(@Param('id') id: string) {
     try {
-      const data = await await  this.navigationService.getGroup(id);
-      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+      const data = await await this.navigationService.getGroup(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
 
   }
 
   @Get('event/:id')
-  async getEvent(@Param('id') id: string)
-  {
+  async getEvent(@Param('id') id: string) {
     try {
-      const data = await await  this.navigationService.getEvent(id);
-      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+      const data = await await this.navigationService.getEvent(id);
+      return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
 
   }
-  
 
-  
+
+
   @Get('event-market/:id')
-  async getEventMarket(@Param('id') id: string, @Query() eventMarketFilter:  EventMarketFilter)
-  {
+  async getEventMarket(@Param('id') id: string, @Query() eventMarketFilter: EventMarketFilter) {
     try {
-      const data = await await  this.navigationService.getEventMarkets( id,eventMarketFilter?.local);
-      return new ApiResponseDto(ApiMessage.SUCCESS,  data);
+      const data = await await this.navigationService.getEventMarkets(id, eventMarketFilter?.local);
+      return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, err?.message);
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
 
   }
