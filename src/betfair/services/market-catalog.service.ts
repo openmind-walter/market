@@ -1,4 +1,4 @@
-import { Injectable, InternalServerErrorException } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common';
 
@@ -8,25 +8,71 @@ import axios from 'axios';
 @Injectable()
 export class MarketCatalogService {
   constructor(
-   private  configService:ConfigService,
+    private configService: ConfigService,
     private logger: LoggerService,
-  ) {}
+  ) { }
 
-  bf_rest_SERVER_URL='BF_REST_SERVER_URL'
-
-
+  bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
 
 
 
-  async getSportsMatchOddsAndWinHighlights(marketsFilter ) {
-    const  {maxResults, local , eventTypeId,marketStartTimeTo} =marketsFilter 
+  async getMarketByEventType(eventTypeId: string) {
+    try {
+
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-type-markets/${eventTypeId}`
+      const response = await axios.get(url);
+      return response.data?.data;
+
+
+    } catch (error) {
+      this.logger.error(
+        `get Market By Event Type : ${error}`,
+        MarketCatalogService.name,
+      );
+    }
+
+  }
+
+  async getMarketByEvent(eventId: string) {
+    try {
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-markets/${eventId}`
+      const response = await axios.get(url);
+      return response.data?.data;
+    } catch (error) {
+      this.logger.error(
+        `get Market By Event Type : ${error}`,
+        MarketCatalogService.name,
+      );
+    }
+
+  }
+
+
+  async getEventsByEventType(eventTypeId: string) {
+    try {
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-type-events/${eventTypeId}`
+      const response = await axios.get(url);
+      return response.data?.data;
+    } catch (error) {
+      this.logger.error(
+        `get Market By Event Type : ${error}`,
+        MarketCatalogService.name,
+      );
+    }
+
+
+  }
+
+
+
+  async getSportsMatchOddsAndWinHighlights(marketsFilter) {
+    const { maxResults, local, marketStartTimeTo } = marketsFilter
     try {
       const params = {
         maxResults,
-        local,
-        eventTypeId,marketStartTimeTo
+        local, marketStartTimeTo
       };
-      const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`
       const response = await axios.get(url, { params });
       return response.data?.data;
 
@@ -36,7 +82,6 @@ export class MarketCatalogService {
         `Error get Sports Match Odds And Win Highlights : ${error}`,
         MarketCatalogService.name,
       );
-      throw new InternalServerErrorException(error.message);
     }
   }
 
@@ -48,12 +93,12 @@ export class MarketCatalogService {
    * @param locale Optional. The locale of the market.
    * @returns The market catalogue for the specified market ID.
    */
-  async getMarkets(marketIds: string[],local?) {
+  async getMarkets(marketIds: string[], local?) {
     try {
-         const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
-         const params = {ids:marketIds.join(','),local};
-         const response = await axios.get(url, { params });
-         return  response?.data?.data? response.data?.data:[];
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
+      const params = { ids: marketIds.join(','), local };
+      const response = await axios.get(url, { params });
+      return response?.data?.data ? response.data?.data : [];
     } catch (error) {
       this.logger.error(`Error get  Markets : ${error}`, MarketCatalogService.name);
     }
