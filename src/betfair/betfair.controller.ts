@@ -39,7 +39,7 @@ export class BetfairController {
       }
       return new ApiResponseDto(ApiMessage.SUCCESS, items);
     } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+      return err.status==404? new ApiResponseDto(ApiMessage.FAILURE,err.message) :new ApiResponseDto(ApiMessage.ERROR,'Something went wrong');
     }
   }
 
