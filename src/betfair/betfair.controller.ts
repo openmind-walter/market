@@ -1,12 +1,14 @@
 import {
   Controller,
+  DefaultValuePipe,
   Get,
   NotFoundException,
   Param,
+  ParseIntPipe,
   Query
 } from '@nestjs/common';
 
-import { ApiTags } from '@nestjs/swagger';
+import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { GetSportsMatchOddsAndWinHighlightsQueryDto } from './dto/getMarkets';
 import { MarketCatalogService } from './services/market-catalog.service';
@@ -88,6 +90,24 @@ export class BetfairController {
 
   }
 
+
+  @Get('match-odds-markets/:eventTypeId')
+  @ApiParam({ name: 'eventTypeId', required: true, description: 'The ID of the event type' })
+  @ApiQuery({ name: 'maxResults', required: false, description: 'Maximum number of results to return', type: Number })
+  async  getMatchOddsMarketByEventType(@Param('eventTypeId') eventTypeId: string,  @Query('maxResults',new DefaultValuePipe(10), ParseIntPipe) maxResults?: number)
+  {
+    try {
+      const response= await this.marketCatalogService.getMatchOddsMarketByEventType(eventTypeId,maxResults)
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    }
+    catch(err)
+    {
+   return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+
+  }
+
+
  /**
    * Retrieves cached market catalogs from Redis.
    * @param local Locale for the request.
@@ -106,6 +126,9 @@ export class BetfairController {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
+
+
+
 
 
 

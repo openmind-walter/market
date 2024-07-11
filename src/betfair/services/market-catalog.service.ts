@@ -100,10 +100,24 @@ export class MarketCatalogService {
       const response = await axios.get(url, { params });
       return response?.data?.data ? response.data?.data : [];
     } catch (error) {
-      this.logger.error(`Error get  Markets : ${error}`, MarketCatalogService.name);
+      this.logger.error(`Get  Markets : ${error}`, MarketCatalogService.name);
     }
   }
 
+
+  async getMatchOddsMarketByEventType(eventTypeId,maxResults)
+  {
+    try{
+      const params = { maxResults };
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/match-odds-markets/${eventTypeId}`
+      const response = await axios.get(url,{params} );
+      return response.data?.data;
+    }
+    catch (error) {
+    this.logger.error(`get MatchOddsMarket By Event Type: ${error}`, MarketCatalogService.name);
+  }
+
+  }
 
 
 
