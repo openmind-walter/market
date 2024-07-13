@@ -90,6 +90,22 @@ export class BetfairController {
 
   }
 
+  @Get('in-play-markets')
+  @ApiQuery({ name: 'eventTypeIds', required: true, description: 'The id of the event type or ids' })
+  async  getInPlay(@Query('eventTypeIds') eventTypeIds: string)
+  {
+    try {
+  
+      const response= await this.marketCatalogService.  getInPlayMarkets(eventTypeIds)
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    }
+    catch(err)
+    {
+   return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+
+  }
+
 
   @Get('match-odds-markets/:eventTypeId')
   @ApiParam({ name: 'eventTypeId', required: true, description: 'The ID of the event type' })
@@ -126,6 +142,9 @@ export class BetfairController {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
+
+
+  
 
 
 

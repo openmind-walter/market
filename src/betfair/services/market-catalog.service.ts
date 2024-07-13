@@ -63,6 +63,19 @@ export class MarketCatalogService {
 
   }
 
+  async getInPlayMarkets(eventTypeIds) {
+    try {
+      const params = {eventTypeIds};
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
+      const response = await axios.get(url, { params });
+      return response.data?.data;
+    } catch (error) {
+      this.logger.error(
+        `get in play markets : ${error}`,
+        MarketCatalogService.name,
+      );
+    }
+  }
 
 
   async getSportsMatchOddsAndWinHighlights(marketsFilter) {
