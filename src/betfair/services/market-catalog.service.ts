@@ -63,11 +63,10 @@ export class MarketCatalogService {
 
   }
 
-  async getInPlayMarkets(eventTypeIds) {
+  async getInPlayMarkets() {
     try {
-      const params = {eventTypeIds};
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
-      const response = await axios.get(url, { params });
+      const response = await axios.get(url);
       return response.data?.data;
     } catch (error) {
       this.logger.error(

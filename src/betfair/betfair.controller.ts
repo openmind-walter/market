@@ -91,12 +91,11 @@ export class BetfairController {
   }
 
   @Get('in-play-markets')
-  @ApiQuery({ name: 'eventTypeIds', required: true, description: 'The id of the event type or ids' })
-  async  getInPlay(@Query('eventTypeIds') eventTypeIds: string)
+  async  getInPlay()
   {
     try {
   
-      const response= await this.marketCatalogService.  getInPlayMarkets(eventTypeIds)
+      const response= await this.marketCatalogService.getInPlayMarkets()
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
     catch(err)
