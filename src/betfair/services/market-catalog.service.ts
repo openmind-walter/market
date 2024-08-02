@@ -130,7 +130,20 @@ export class MarketCatalogService {
   }
 
   }
+  async getTodayTomorrowMarkets()
+  {
+    try{
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-tomorrow-markets`
+      const response = await axios.get(url );
+      return response.data?.data;
 
+    }
+   catch (error) {
+    this.logger.error(`get today tomorrow markets: ${error}`, MarketCatalogService.name);
+  }
+
+
+  }
 
 
 

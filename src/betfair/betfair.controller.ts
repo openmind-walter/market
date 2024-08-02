@@ -143,7 +143,15 @@ export class BetfairController {
   }
 
 
-  
+  @Get('today-tomorrow-markets')
+  async getTodayTomorrowMarkets() {
+    try {
+    const response = await this.marketCatalogService. getTodayTomorrowMarkets();
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
 
 
 
