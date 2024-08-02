@@ -143,16 +143,26 @@ export class BetfairController {
   }
 
 
-  @Get('today-tomorrow-markets')
-  async getTodayTomorrowMarkets() {
+  @Get('today-markets')
+  async getTodayMarkets() {
     try {
-    const response = await this.marketCatalogService. getTodayTomorrowMarkets();
+    const response = await this.marketCatalogService. getTodayMarkets();
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
 
+
+  @Get('tomorrow-markets')
+  async getTomorrowMarkets() {
+    try {
+    const response = await this.marketCatalogService. getTomorrowMarkets();
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
 
 
 
