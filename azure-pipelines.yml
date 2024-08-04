@@ -16,10 +16,11 @@ pool:
 steps:
   - checkout: self
   - script: |
-      cd bf-rest
+      cd market
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
-      repository_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
+      repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
+      repository_name=dev-$repository_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
       docker build . -t $repository_name:latest
   - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
