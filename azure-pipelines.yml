@@ -20,7 +20,7 @@ steps:
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
-      repository_name=dev-$repository_name
+      repository_name=dev-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
       docker build . -t $repository_name:latest
   - ${{ if ne(variables['Build.SourceBranch'], 'refs/heads/main') }}:
