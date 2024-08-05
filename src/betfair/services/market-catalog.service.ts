@@ -78,11 +78,13 @@ export class MarketCatalogService {
 
 
   async getSportsMatchOddsAndWinHighlights(marketsFilter) {
-    const { maxResults, local, marketStartTimeTo } = marketsFilter
+    const { maxResults, local, marketStartTimeTo, sportsId } = marketsFilter;
     try {
       const params = {
         maxResults,
-        local, marketStartTimeTo
+        local,
+        marketStartTimeTo,
+        sportsId,
       };
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`
       const response = await axios.get(url, { params });
