@@ -144,9 +144,10 @@ export class BetfairController {
 
 
   @Get('today-markets')
-  async getTodayMarkets() {
+  async getTodayMarkets(  @Query('page') page: number ,@Query('size') size: number ) 
+  {
     try {
-    const response = await this.marketCatalogService. getTodayMarkets();
+    const response = await this.marketCatalogService. getTodayMarkets(page,size);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -155,9 +156,10 @@ export class BetfairController {
 
 
   @Get('tomorrow-markets')
-  async getTomorrowMarkets() {
+  async getTomorrowMarkets(@Query('page') page: number ,@Query('size') size: number ) 
+  {
     try {
-    const response = await this.marketCatalogService. getTomorrowMarkets();
+    const response = await this.marketCatalogService. getTomorrowMarkets(page,size);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');

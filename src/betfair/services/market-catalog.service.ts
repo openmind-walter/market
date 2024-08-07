@@ -132,11 +132,12 @@ export class MarketCatalogService {
   }
 
   }
-  async getTodayMarkets()
+  async getTodayMarkets(page,size)
   {
     try{
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-markets`
-      const response = await axios.get(url );
+      const params = {page,size}
+      const response = await axios.get(url, {params} );
       return response.data?.data;
 
     }
@@ -149,11 +150,12 @@ export class MarketCatalogService {
 
 
 
-  async getTomorrowMarkets()
+  async getTomorrowMarkets(page,size )
   {
     try{
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/tomorrow-markets`
-      const response = await axios.get(url );
+      const params = {page,size}
+      const response = await axios.get(url, {params} );
       return response.data?.data;
 
     }
