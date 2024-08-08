@@ -167,7 +167,15 @@ export class BetfairController {
   }
 
 
-
-
+  @Get('next-race/:eventTypeId')
+  async getNextRace(
+    @Param('eventTypeId') eventTypeId: number ) {
+    try {
+      const response = await this.marketCatalogService.getNextRace(eventTypeId);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
 
 }

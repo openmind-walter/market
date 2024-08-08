@@ -166,6 +166,16 @@ export class MarketCatalogService {
 
   }
 
+  async getNextRace(eventTypeId)
+  {
+    try{
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/next-race/${eventTypeId}`
+      const response = await axios.get(url );
+      return response.data?.data;
+    }catch (error) {
+        this.logger.error(`get  next race: ${error}`, MarketCatalogService.name);
+      }
 
+    }
 
 }
