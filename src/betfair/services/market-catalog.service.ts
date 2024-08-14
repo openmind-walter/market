@@ -63,10 +63,11 @@ export class MarketCatalogService {
 
   }
 
-  async getInPlayMarkets() {
+  async getInPlayMarkets(eventTypeIds) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
-      const response = await axios.get(url);
+      const params = {eventTypeIds}
+      const response = await axios.get(url, { params });
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -132,11 +133,11 @@ export class MarketCatalogService {
   }
 
   }
-  async getTodayMarkets(page,size)
+  async getTodayMarkets(eventTypeIds)
   {
     try{
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-markets`
-      const params = {page,size}
+      const params = {eventTypeIds}
       const response = await axios.get(url, {params} );
       return response.data?.data;
 
@@ -150,11 +151,11 @@ export class MarketCatalogService {
 
 
 
-  async getTomorrowMarkets(page,size )
+  async getTomorrowMarkets(eventTypeIds)
   {
     try{
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/tomorrow-markets`
-      const params = {page,size}
+      const params = {eventTypeIds}
       const response = await axios.get(url, {params} );
       return response.data?.data;
 
