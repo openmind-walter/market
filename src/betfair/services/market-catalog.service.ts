@@ -12,7 +12,7 @@ export class MarketCatalogService {
     private logger: LoggerService,
   ) { }
 
-  bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
+   bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
 
 
 
