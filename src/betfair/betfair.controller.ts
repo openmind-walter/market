@@ -91,11 +91,11 @@ export class BetfairController {
   }
 
   @Get('in-play-markets')
-  async  getInPlay()
-  {
+  async   getInPlay(@Query('eventTypeIds') eventTypeIds: string) {
+
     try {
   
-      const response= await this.marketCatalogService.getInPlayMarkets()
+      const response= await this.marketCatalogService.getInPlayMarkets(eventTypeIds)
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
     catch(err)
@@ -144,10 +144,10 @@ export class BetfairController {
 
 
   @Get('today-markets')
-  async getTodayMarkets(  @Query('page') page: number ,@Query('size') size: number ) 
+  async getTodayMarkets(     @Query('eventTypeIds') eventTypeIds: string) 
   {
     try {
-    const response = await this.marketCatalogService. getTodayMarkets(page,size);
+    const response = await this.marketCatalogService.getTodayMarkets(eventTypeIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -156,10 +156,10 @@ export class BetfairController {
 
 
   @Get('tomorrow-markets')
-  async getTomorrowMarkets(@Query('page') page: number ,@Query('size') size: number ) 
+  async getTomorrowMarkets( @Query('eventTypeIds') eventTypeIds: string) 
   {
     try {
-    const response = await this.marketCatalogService. getTomorrowMarkets(page,size);
+    const response = await this.marketCatalogService. getTomorrowMarkets(eventTypeIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
