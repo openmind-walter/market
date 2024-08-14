@@ -63,7 +63,7 @@ steps:
           sourceImageTag: "latest"
           repositoryName: "$(REPOSITORY_NAME)"
           pushTag: latest
-    - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/prod') }}:
+  - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/prod') }}:
       - task: ECRPushImage@1
         inputs:
           awsCredentials: "prod-aws"
