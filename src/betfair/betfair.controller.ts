@@ -21,6 +21,16 @@ export class BetfairController {
     private marketCatalogService: MarketCatalogService,
   ) { }
 
+  @Get('currency/:targetCurrency')
+  async getCurrency(@Param('targetCurrency') targetCurrency: string) {
+    try {
+      const response = await this.marketCatalogService.getCurrencyRate(targetCurrency)
+      return new ApiResponseDto(response ? ApiMessage.SUCCESS : 'Currency not supported', response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
     /**
    * Retrieves the market catalogue for aspecific market IDs.
    *

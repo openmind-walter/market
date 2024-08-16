@@ -179,4 +179,14 @@ export class MarketCatalogService {
 
     }
 
+
+    async getCurrencyRate( targetCurrency: string): Promise< any> {
+      try{
+        const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/currency/${targetCurrency}`
+        const response = await axios.get(url );
+        return response.data?.data;
+      }catch (error) {
+          this.logger.error(`get currency rate: ${error}`, MarketCatalogService.name);
+        }
+      }
 }
