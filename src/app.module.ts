@@ -11,9 +11,9 @@ import { ForwardMiddleware } from './common/forward.middleware';
 })
 export class AppModule { 
 
-  configure(consumer: MiddlewareConsumer) {
-    consumer
-      .apply(ForwardMiddleware)
-      .forRoutes({ path: '*', method: RequestMethod.ALL }); // Apply to all routes
-  }
+  // configure(consumer: MiddlewareConsumer) {
+  //   consumer
+  //     .apply(ForwardMiddleware)
+  //     .forRoutes({ path: '*', method: RequestMethod.ALL }); // Apply to all routes
+  // }
 }
