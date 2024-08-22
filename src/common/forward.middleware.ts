@@ -13,24 +13,22 @@ export class AuthMiddleware implements NestMiddleware {
         return res.end();
       }
       const response = await axios({
-        method: 'GET',
+        method: 'POST',
         url: `${process.env.AUTH_REDIS_SERVICE_URL}/validate`,
         headers: req.headers,
       });
 
-      if (response.status === HttpStatus.OK) {
+      if (response.status === HttpStatus.CREATED) {
         return next(); 
       }
       else{
-      console.log('Unauthorized request', JSON.stringify(request))
-      console.log(`Response ${process.env.AUTH_REDIS_SERVICE_URL}/validate`, JSON.stringify(response))
+      console.error('Unauthorized request', JSON.stringify(request))
+      console.error(`Response ${process.env.AUTH_REDIS_SERVICE_URL}/validate`, JSON.stringify(response))
     }
       return res.status(HttpStatus.UNAUTHORIZED).json({ message: 'Unauthorized access' });
     } catch (error) {
-      if (error.response) {
-        return res.status(error.response.status).json(error?.response?.data);
-      }
       console.error('Error AuthMiddleware',JSON.stringify(error))
+      if (error.response) return res.status(error.response.status).json(error?.response?.data);
        return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: 'Something went wrong' });
     }
   }
