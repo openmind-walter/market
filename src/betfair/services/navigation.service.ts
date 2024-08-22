@@ -91,13 +91,38 @@ async getSports() {
 
 
 async getEventMarkets( id,local) {
+  try{
   const params = local ? { local } : {};
   const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
   const url = `${baseUrl}/navigation/event-market/${id}`;
 
   const response = await axios.get(url, { params });
   return response?.data?.data
-} 
+      
+} catch (error) {
+  this.logger.error(
+    `Error get Event Markets ${error}`,
+    NavigationService.name,
+  );
+}
+}
+
+
+async  searchEventsRace(page,size,keyword)
+{
+  try{
+    const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
+    const url = `${baseUrl}/navigation/search`;
+    const params = { page,size,keyword }
+    const response = await axios.get(url, { params });
+    return response?.data?.data
+} catch (error) {
+  this.logger.error(
+    `Error search Events Race ${error}`,
+    NavigationService.name,
+  );
+}
+}
 
 }
 
