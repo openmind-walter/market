@@ -2,7 +2,7 @@ import { MiddlewareConsumer, Module, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { BetfairModule } from './betfair/betfair.module';
-import { ForwardMiddleware } from './common/forward.middleware';
+import { AuthMiddleware } from './common/forward.middleware';
 
 
 @Module({
@@ -11,9 +11,9 @@ import { ForwardMiddleware } from './common/forward.middleware';
 })
 export class AppModule { 
 
-  // configure(consumer: MiddlewareConsumer) {
-  //   consumer
-  //     .apply(ForwardMiddleware)
-  //     .forRoutes({ path: '*', method: RequestMethod.ALL }); // Apply to all routes
-  // }
+  configure(consumer: MiddlewareConsumer) {
+    consumer
+      .apply(AuthMiddleware)
+      .forRoutes({ path: '*', method: RequestMethod.ALL }); 
+  }
 }
