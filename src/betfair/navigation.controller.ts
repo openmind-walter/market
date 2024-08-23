@@ -1,5 +1,5 @@
-import { Controller, Get, Param, Query } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
+import { ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { NavigationService } from './services/navigation.service';
 import { EventMarketFilter } from './dto/eventMarketFilter';
@@ -63,5 +63,34 @@ export class NavigationController {
       return err.status==404? new ApiResponseDto(ApiMessage.FAILURE,err.message) :new ApiResponseDto(ApiMessage.ERROR,'Something went wrong');
     }
 
+  }
+
+  @Get('search')
+  @ApiQuery({ name: 'page', required: true, type: Number, description: 'Page number', example: 1 })
+  @ApiQuery({ name: 'size', required: true, type: Number, description: 'Page size', example: 20 })
+  @ApiQuery({ name: 'keyword', required: false, type: String, description: 'Search keyword' })
+  @ApiResponse({ status: 200, description: 'Search successful.', type: ApiResponseDto })
+  @ApiResponse({ status: 500, description: 'Something went wrong.' })
+  async getSearchEventsRace(
+    @Query('page') page: number ,
+    @Query('size') size: number, 
+    @Query('keyword') keyword: string = ''
+  ) {
+    if (Number(page)<= 0) {
+      throw new BadRequestException('Page must be a positive number.');
+    }
+    if ((Number(size)  <= 0)) {
+      throw new BadRequestException('Size must be a positive number.');
+    }
+    if (!keyword.trim()) {
+      return new ApiResponseDto(ApiMessage.SUCCESS, []);  
+    }
+
+    try {
+      const response = await this.navigationService.searchEventsRace(Number(page), Number(size), keyword);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
   }
 }
