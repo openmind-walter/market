@@ -69,12 +69,14 @@ export class NavigationController {
   @ApiQuery({ name: 'page', required: true, type: Number, description: 'Page number', example: 1 })
   @ApiQuery({ name: 'size', required: true, type: Number, description: 'Page size', example: 20 })
   @ApiQuery({ name: 'keyword', required: false, type: String, description: 'Search keyword' })
+  @ApiQuery({ name: 'eventTypeIds', required: false, type: String, description: 'event Type Ids separeted by ,' })
   @ApiResponse({ status: 200, description: 'Search successful.', type: ApiResponseDto })
   @ApiResponse({ status: 500, description: 'Something went wrong.' })
   async getSearchEventsRace(
     @Query('page') page: number ,
     @Query('size') size: number, 
-    @Query('keyword') keyword: string = ''
+    @Query('keyword') keyword: string ,
+    @Query('eventTypeIds') eventTypeIds: string
   ) {
     if (Number(page)<= 0) {
       throw new BadRequestException('Page must be a positive number.');
@@ -87,7 +89,7 @@ export class NavigationController {
     }
 
     try {
-      const response = await this.navigationService.searchEventsRace(Number(page), Number(size), keyword);
+      const response = await this.navigationService.searchEventsRace(Number(page), Number(size), keyword,eventTypeIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
