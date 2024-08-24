@@ -108,12 +108,12 @@ async getEventMarkets( id,local) {
 }
 
 
-async  searchEventsRace(page,size,keyword)
+async  searchEventsRace(page,size,keyword,eventTypeIds)
 {
   try{
     const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
     const url = `${baseUrl}/navigation/search`;
-    const params = { page,size,keyword }
+    const params = { page,size,keyword,eventTypeIds }
     const response = await axios.get(url, { params });
     return response?.data?.data
 } catch (error) {
