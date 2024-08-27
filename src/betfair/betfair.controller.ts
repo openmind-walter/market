@@ -190,11 +190,11 @@ export class BetfairController {
     }
   }
 
-  @Get('current-order/:marketId')
+  @Get('current-order')
   async getlistCurrentOrders(
-    @Param('marketId') marketId:string ) {
+    @Query('marketIds') marketIds:string ) {
     try {
-      const response = await this.orderService.getlistCurrentOrders(marketId);
+      const response = await this.orderService.getlistCurrentOrders(marketIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
