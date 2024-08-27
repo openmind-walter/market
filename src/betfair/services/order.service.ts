@@ -14,7 +14,7 @@ export class OrderService {
    ) {}
 
 
-   async getlistCurrentOrders(marketId: string) {
+   async getlistCurrentOrders(marketIds: string) {
     try {
  
       const headers: Record<string, string> = {};
@@ -23,7 +23,7 @@ export class OrderService {
       });
   
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order`;
-      const params = { marketId };
+      const params = { marketIds };
       const response = await axios.get(url, { headers, params });
       return response.data?.data;
     } catch (error) {
