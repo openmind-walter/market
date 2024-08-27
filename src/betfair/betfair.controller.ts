@@ -13,12 +13,14 @@ import { ApiMessage, ApiResponseDto } from 'src/common';
 import { GetSportsMatchOddsAndWinHighlightsQueryDto } from './dto/getMarkets';
 import { MarketCatalogService } from './services/market-catalog.service';
 import { MarketStatusFilter } from './dto/marketStatusFilter';
+import { OrderService } from './services/order.service';
 
 @ApiTags('Betfair')
 @Controller('bf')
 export class BetfairController {
   constructor(
     private marketCatalogService: MarketCatalogService,
+    private  orderService:OrderService
   ) { }
 
   @Get('currency/:targetCurrency')
@@ -187,5 +189,17 @@ export class BetfairController {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
+
+  @Get('current-order/:marketId')
+  async getlistCurrentOrders(
+    @Param('marketId') marketId:string ) {
+    try {
+      const response = await this.orderService.getlistCurrentOrders(marketId);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
 
 }
