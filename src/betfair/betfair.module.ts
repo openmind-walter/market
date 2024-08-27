@@ -2,10 +2,10 @@ import { HttpModule } from '@nestjs/axios';
 import { Module } from '@nestjs/common';
 import { LoggerService } from 'src/common/logger.service';
 import { BetfairController } from './betfair.controller';
-
 import { NavigationController } from './navigation.controller';
 import { MarketCatalogService } from './services/market-catalog.service';
 import { NavigationService } from './services/navigation.service';
+import { OrderService } from './services/order.service';
 
 
 @Module({
@@ -14,6 +14,7 @@ import { NavigationService } from './services/navigation.service';
     MarketCatalogService,
     NavigationService,
     LoggerService,
+    OrderService
   ],
   controllers: [BetfairController,NavigationController],
 })
