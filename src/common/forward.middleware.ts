@@ -2,9 +2,11 @@ import { Injectable, NestMiddleware, HttpStatus } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
 import axios from 'axios';
 
+import { UserSession } from 'src/models/session';
+
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {
-  async use(req: Request, res: Response, next: NextFunction) {
+  async use(req: Request & { user?: UserSession }, res: Response, next: NextFunction) {
     try {
       if (!process.env.AUTH_REDIS_SERVICE_URL) {
         console.error('Error: AUTH_REDIS_SERVICE_URL environment variable is not set');
@@ -18,6 +20,9 @@ export class AuthMiddleware implements NestMiddleware {
       });
 
       if (response) {
+        console.log('user',response.data)
+        const user = response.data as  UserSession;
+        req.user = user;
         return next();
       } else {
         console.error('Unauthorized request:', {
@@ -34,7 +39,6 @@ export class AuthMiddleware implements NestMiddleware {
 
       return res.status(HttpStatus.UNAUTHORIZED).json({ message: 'Unauthorized access' });
     } catch (error) {
-  
       if (error.response && error.response.status === HttpStatus.UNAUTHORIZED) {
         console.error('401 Unauthorized Error in AuthMiddleware:', {
           message: error.message,
