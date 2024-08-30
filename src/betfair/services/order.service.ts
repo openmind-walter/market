@@ -16,21 +16,25 @@ export class OrderService {
 
    async getlistCurrentOrders(marketIds: string) {
     try {
- 
-      const headers: Record<string, string> = {};
-      this.request.headers.forEach((value: string, name: string) => {
-        headers[name] = value;
-      });
-  
+      const headers: Record<string, string> = {};  
+      if (typeof this.request.headers === 'object' && this.request.headers !== null) {
+        Object.entries(this.request.headers).forEach(([name, value]) => {
+          headers[name.toLowerCase()] = String(value); 
+        });
+      }
+
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order`;
       const params = { marketIds };
       const response = await axios.get(url, { headers, params });
+    
       return response.data?.data;
     } catch (error) {
+      console.log(error)
       this.logger.error(
         `get list current orders: ${error}`,
         OrderService.name,
       );
+      return []
     }
   }
   
