@@ -18,6 +18,7 @@ export class AuthMiddleware implements NestMiddleware {
       });
 
       if (response) {
+        console.log(response)
         return next();
       } else {
         console.error('Unauthorized request:', {
