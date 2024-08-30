@@ -1,31 +1,24 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { REQUEST } from '@nestjs/core';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
+import { UserSession } from 'src/models/session';
 
 @Injectable()
 export class OrderService {
    bf_rest_SERVER_URL='BF_REST_SERVER_URL'
   constructor(
     private  configService:ConfigService,
-     private logger: LoggerService,
-     @Inject(REQUEST) private readonly request: Request
+     private logger: LoggerService
    ) {}
 
 
-   async getlistCurrentOrders(marketIds: string) {
+   async getlistCurrentOrders(marketIds: string,userSession:UserSession) {
     try {
-      const headers: Record<string, string> = {};  
-      if (typeof this.request.headers === 'object' && this.request.headers !== null) {
-        Object.entries(this.request.headers).forEach(([name, value]) => {
-          headers[name.toLowerCase()] = String(value); 
-        });
-      }
 
-      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order`;
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order/${userSession.session_id}`;
       const params = { marketIds };
-      const response = await axios.get(url, { headers, params });
+      const response = await axios.get(url, {  params });
     
       return response.data?.data;
     } catch (error) {

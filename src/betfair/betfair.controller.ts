@@ -5,7 +5,8 @@ import {
   NotFoundException,
   Param,
   ParseIntPipe,
-  Query
+  Query,
+  Req
 } from '@nestjs/common';
 
 import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
@@ -14,6 +15,7 @@ import { GetSportsMatchOddsAndWinHighlightsQueryDto } from './dto/getMarkets';
 import { MarketCatalogService } from './services/market-catalog.service';
 import { MarketStatusFilter } from './dto/marketStatusFilter';
 import { OrderService } from './services/order.service';
+import { UserSession } from 'src/models/session';
 
 @ApiTags('Betfair')
 @Controller('bf')
@@ -192,9 +194,10 @@ export class BetfairController {
 
   @Get('current-order')
   async getlistCurrentOrders(
-    @Query('marketIds') marketIds:string ) {
+    @Query('marketIds') marketIds:string ,@Req() req: Request & { user?: UserSession }) {
     try {
-      const response = await this.orderService.getlistCurrentOrders(marketIds);
+      const userSession = req?.user;
+      const response = await this.orderService.getlistCurrentOrders(marketIds,userSession);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
