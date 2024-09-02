@@ -205,4 +205,16 @@ export class BetfairController {
   }
 
 
+  @Get('current-user-order')
+  async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }) {
+    try {
+      const userSession = req?.user;
+      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
+
 }
