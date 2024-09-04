@@ -33,11 +33,11 @@ export class OrderService {
 
 
   
-  async getlistCurrentOrdersOfUser(userSession:UserSession,eventId?:string) {
+  async getlistCurrentOrdersOfUser(userSession:UserSession,eventIds?:string,marketIds?,eventTypeIds?) {
     try {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`; 
-      const params = { eventId }; 
+      const params = { eventIds ,marketIds,eventTypeIds }; 
       const response = await axios.get(url,{params}); 
       return response.data?.data;
     } catch (error) {
