@@ -206,10 +206,14 @@ export class BetfairController {
 
 
   @Get('current-user-order')
-  async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }) {
+  @ApiQuery({ name: 'eventIds', required: false, description: 'Event IDs (optional)' })
+  @ApiQuery({ name: 'marketIds', required: false, description: 'Market IDs (optional)' })
+  @ApiQuery({ name: 'eventTypeIds', required: false, description: 'Event Type IDs (optional)' })
+  async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }, @Query('eventIds') eventIds?:string,
+  @Query('marketIds')  marketIds?:string, @Query('eventTypeIds')  eventTypeIds?:string ) {
     try {
       const userSession = req?.user;
-      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession);
+      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession,eventIds,  marketIds,eventTypeIds );
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
