@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
+import { UserSession } from 'src/models/session';
 
 @Injectable()
 export class NavigationService {
@@ -76,10 +77,11 @@ async  getGroup(id)
    * Fetches all sports and converts the event types to navigation menu format.
    * @returns {Promise<NavMenu[]>} A promise that resolves to an array of NavMenu objects containing the sport details.
    */
-async getSports() {
+async getSports( userSession:UserSession ) {
   try {
-    const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`
-    const response = await axios.get(url);
+    const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`;
+    const params = {domain_name:userSession?.session_domain_name }
+    const response = await axios.get(url,{params});
     return response?.data?.data;
   } catch (error) {
     this.logger.error(
