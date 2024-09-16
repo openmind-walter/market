@@ -1,8 +1,9 @@
-import { BadRequestException, Controller, Get, Param, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, Param, Query, Req } from '@nestjs/common';
 import { ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { NavigationService } from './services/navigation.service';
 import { EventMarketFilter } from './dto/eventMarketFilter';
+import { UserSession } from 'src/models/session';
 
 
 @ApiTags('Navigation')
@@ -10,9 +11,10 @@ import { EventMarketFilter } from './dto/eventMarketFilter';
 export class NavigationController {
   constructor(private navigationService: NavigationService) { }
   @Get('sports')
-  async getSports() {
+  async getSports( @Req() req: Request & { user?: UserSession }) {
     try {
-      const data = await this.navigationService.getSports();
+      const userSession = req?.user;
+      const data = await this.navigationService.getSports( userSession );
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
