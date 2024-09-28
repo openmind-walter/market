@@ -1,6 +1,18 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
+import { Transform } from 'class-transformer';
+import { IsEnum, IsIn, IsNotEmpty, IsOptional, IsString } from 'class-validator';
 
+
+export enum Locale {
+  EN = 'en',
+  DA = 'da',
+  DE = 'de',
+  IT = 'it',
+  PT = 'pt',
+  RU = 'ru',
+  ES = 'es',
+  SV = 'sv',
+}
 export class GetSportsMatchOddsAndWinHighlightsQueryDto {
   @ApiPropertyOptional({ type: Date, description: 'Start time of the market' })
   marketStartTimeTo?: Date;
@@ -12,12 +24,17 @@ export class GetSportsMatchOddsAndWinHighlightsQueryDto {
   })
   maxResults?: number;
 
-
-  @ApiPropertyOptional({ type: String, description: 'Local' })
+  @ApiPropertyOptional({
+    enum: Locale, 
+    description: 'Locale (allowed values: en, da, de, it, pt, ru, es, sv)',
+    example: 'en', 
+  })
   @IsOptional()
-  @IsIn(['en', 'da','de',  'it', 'pt', 'ru', 'es', 'sv'
-    ], { message: `local must be one of the following values: ${['en', 'da','de',  'it', 'pt', 'ru', 'es', 'sv' ]}` })
-  local?:string;
+  @Transform(({ value }) => value?.toLowerCase())
+  @IsEnum(Locale, {
+    message: `Locale must be one of the following values: ${Object.values(Locale).join(', ')}`,
+  })
+  locale?: Locale;
 
   @ApiPropertyOptional({
     type: String,

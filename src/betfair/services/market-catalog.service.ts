@@ -80,11 +80,11 @@ export class MarketCatalogService {
 
 
   async getSportsMatchOddsAndWinHighlights(marketsFilter) {
-    const { maxResults, local, marketStartTimeTo, sportsId } = marketsFilter;
+    const { maxResults, locale, marketStartTimeTo, sportsId } = marketsFilter;
     try {
       const params = {
         maxResults,
-        local,
+        locale,
         marketStartTimeTo,
         sportsId,
       };

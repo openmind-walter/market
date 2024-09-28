@@ -6,7 +6,9 @@ import {
   Param,
   ParseIntPipe,
   Query,
-  Req
+  Req,
+  UsePipes,
+  ValidationPipe
 } from '@nestjs/common';
 
 import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
@@ -117,6 +119,7 @@ export class BetfairController {
    */
 
   @Get('sportsMatchOddsAndWinHighlights')
+  @UsePipes(new ValidationPipe({ transform: true }))
   async getSportsMatchOddsAndWinHighlights(
     @Query() dto: GetSportsMatchOddsAndWinHighlightsQueryDto,
   ) {
