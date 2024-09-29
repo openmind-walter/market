@@ -1,18 +1,26 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import {
-
-  IsIn,
+  IsEnum,
   IsOptional,
 } from 'class-validator';
+import { Locale } from './localetFilter';
+import { Transform } from 'class-transformer';
 
 
 
 export class MarketStatusFilter{
     
-      @ApiPropertyOptional({ type: String, description: 'Local' })
+      @ApiPropertyOptional({ type:  Locale , description: 'Local' })
+      @ApiPropertyOptional({
+        enum: Locale, 
+        description: 'Locale (allowed values: en, da, de, it, pt, ru, es, sv)',
+        example: 'en', 
+      })
       @IsOptional()
-      @IsIn(['en', 'da','de',  'it', 'pt', 'ru', 'es', 'sv'
-        ], { message: `local must be one of the following values: ${['en', 'da','de',  'it', 'pt', 'ru', 'es', 'sv' ]}` })
+      @Transform(({ value }) => value?.toLowerCase())
+      @IsEnum(Locale, {
+        message: `Locale must be one of the following values: ${Object.values(Locale).join(', ')}`,
+      })
       locale?:string;
     
       @ApiProperty({ type: String, description: 'market Id or  ids' })
