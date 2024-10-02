@@ -21,10 +21,11 @@ export class NavigationService {
    * @param {number | string} id - The ID of the sport to fetch details for.
    * @returns {Promise<NavMenu>} A promise that resolves to a NavMenu object containing the sport details.
    */
-async getSport(id){
+async getSport(id,locale?:string){
   try{
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports/${id}`
-    const response = await axios.get(url);
+    const params = {locale }
+    const response = await axios.get(url,{params});
     return response?.data?.data;
   } catch (error) {
     this.logger.error(
@@ -38,12 +39,13 @@ async getSport(id){
    * @param {number | string} id - The ID of the group to fetch details for.
    * @returns {Promise<any[]>} A promise that resolves to an array of event types grouped by the specified ID.
    */
-async  getGroup(id)
+async  getGroup(id,locale?:string)
 {
   try{
 
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/group/${id}`
-    const response = await axios.get(url);
+    const params = {locale }
+    const response = await axios.get(url,{params});
     return response?.data?.data;
   } catch (error) {
     this.logger.error(
@@ -59,11 +61,12 @@ async  getGroup(id)
    * @param {number | string} id - The ID of the group to fetch details for.
    * @returns {Promise<any[]>} A promise that resolves to an array of  group types Market by the specified ID.
    */
-  async  getEvent(id)
+  async  getEvent(id,locale?:string)
   {
     try{
       const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event/${id}`
-      const response = await axios.get(url);
+      const params = {locale }
+      const response = await axios.get(url,{params});
       return response?.data?.data;;
     } catch (error) {
       this.logger.error(
@@ -77,10 +80,10 @@ async  getGroup(id)
    * Fetches all sports and converts the event types to navigation menu format.
    * @returns {Promise<NavMenu[]>} A promise that resolves to an array of NavMenu objects containing the sport details.
    */
-async getSports( userSession:UserSession ) {
+async getSports( userSession:UserSession,locale?:string ) {
   try {
     const  url=`${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`;
-    const params = {domain_name:userSession?.session_domain_name }
+    const params = {domain_name:userSession?.session_domain_name ,locale }
     const response = await axios.get(url,{params});
     return response?.data?.data;
   } catch (error) {
@@ -110,12 +113,12 @@ async getEventMarkets( id,local) {
 }
 
 
-async  searchEventsRace(page,size,keyword,eventTypeIds)
+async  searchEventsRace(page,size,keyword,eventTypeIds,locale?:string)
 {
   try{
     const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
     const url = `${baseUrl}/navigation/search`;
-    const params = { page,size,keyword,eventTypeIds }
+    const params = { page,size,keyword,eventTypeIds ,locale}
     const response = await axios.get(url, { params });
     return response?.data?.data
 } catch (error) {

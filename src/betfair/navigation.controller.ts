@@ -4,6 +4,7 @@ import { ApiMessage, ApiResponseDto } from 'src/common';
 import { NavigationService } from './services/navigation.service';
 import { EventMarketFilter } from './dto/eventMarketFilter';
 import { UserSession } from 'src/models/session';
+import { Localefilter } from './dto/localetFilter';
 
 
 @ApiTags('Navigation')
@@ -11,10 +12,10 @@ import { UserSession } from 'src/models/session';
 export class NavigationController {
   constructor(private navigationService: NavigationService) { }
   @Get('sports')
-  async getSports( @Req() req: Request & { user?: UserSession }) {
+  async getSports( @Req() req: Request & { user?: UserSession } , @Query() locaFilter?: Localefilter)  {
     try {
       const userSession = req?.user;
-      const data = await this.navigationService.getSports( userSession );
+      const data = await this.navigationService.getSports( userSession,locaFilter?.locale );
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -23,9 +24,9 @@ export class NavigationController {
 
 
   @Get('sports/:id')
-  async getSport(@Param('id') id: string) {
+  async getSport(@Param('id') id: string, @Query() locaFilter?: Localefilter){
     try {
-      const data = await this.navigationService.getSport(id);
+      const data = await this.navigationService.getSport(id, locaFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -33,9 +34,9 @@ export class NavigationController {
   }
 
   @Get('group/:id')
-  async getGroup(@Param('id') id: string) {
+  async getGroup(@Param('id') id: string, @Query() locaFilter?: Localefilter){
     try {
-      const data = await await this.navigationService.getGroup(id);
+      const data = await await this.navigationService.getGroup(id, locaFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -44,9 +45,9 @@ export class NavigationController {
   }
 
   @Get('event/:id')
-  async getEvent(@Param('id') id: string) {
+  async getEvent(@Param('id') id: string, @Query() locaFilter?: Localefilter ){
     try {
-      const data = await await this.navigationService.getEvent(id);
+      const data = await await this.navigationService.getEvent(id, locaFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -59,7 +60,7 @@ export class NavigationController {
   @Get('event-market/:id')
   async getEventMarket(@Param('id') id: string, @Query() eventMarketFilter: EventMarketFilter) {
     try {
-      const data = await await this.navigationService.getEventMarkets(id, eventMarketFilter?.local);
+      const data = await await this.navigationService.getEventMarkets(id, eventMarketFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, data);
     } catch (err) {
       return err.status==404? new ApiResponseDto(ApiMessage.FAILURE,err.message) :new ApiResponseDto(ApiMessage.ERROR,'Something went wrong');
@@ -79,7 +80,7 @@ export class NavigationController {
     @Query('size') size: number, 
     @Query('keyword') keyword: string ,
     @Query('eventTypeIds') eventTypeIds: string
-  ) {
+    , @Query() locaFilter?: Localefilter) {
     if (Number(page)<= 0) {
       throw new BadRequestException('Page must be a positive number.');
     }
@@ -91,7 +92,7 @@ export class NavigationController {
     }
 
     try {
-      const response = await this.navigationService.searchEventsRace(Number(page), Number(size), keyword,eventTypeIds);
+      const response = await this.navigationService.searchEventsRace(Number(page), Number(size), keyword,eventTypeIds, locaFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
