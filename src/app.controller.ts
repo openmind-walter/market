@@ -34,7 +34,7 @@ export class AppController {
 
         if (response && (response.status == 200 || response.status == 304)) {
           const user = response.data as UserSession;
-          req.user = user; // Note: This may be overwritten in parallel requests
+          req.user = user; 
           return { success: true, url: response.config.url, status: response.status };
         } else {
           const errorDetails = `Unauthorized response for request ${index + 1}: Status ${response.status}`;
@@ -54,7 +54,7 @@ export class AppController {
     // Execute all requests concurrently and wait for all to complete
     const results = await Promise.all(validationPromises);
 
-    // Tally up the results
+
     let passCount = 0;
     let failCount = 0;
 
