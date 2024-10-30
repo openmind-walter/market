@@ -1,18 +1,30 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common';
+import * as http from 'http';
 
 
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 
 @Injectable()
 export class MarketCatalogService {
+  private axiosInstance: AxiosInstance;
+
   constructor(
     private configService: ConfigService,
-    private logger: LoggerService,
-  ) { }
+    private logger: LoggerService
+  ) {
 
-   bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
+    this.axiosInstance = axios.create({
+      httpAgent: new http.Agent({
+        keepAlive: true,
+        maxSockets: 100,
+        maxFreeSockets: 50,
+        timeout: 5000,
+      }),
+    });
+  }
+  bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
 
 
 
@@ -20,7 +32,7 @@ export class MarketCatalogService {
     try {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-type-markets/${eventTypeId}`
-      const response = await axios.get(url);
+      const response = await this.axiosInstance.get(url);
       return response.data?.data;
 
 
@@ -33,11 +45,11 @@ export class MarketCatalogService {
 
   }
 
-  async getMarketByEvent(eventId: string,locale?:string) {
+  async getMarketByEvent(eventId: string, locale?: string) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-markets/${eventId}`
-      const params = {locale}
-      const response = await axios.get(url, { params });
+      const params = { locale }
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -52,7 +64,7 @@ export class MarketCatalogService {
   async getEventsByEventType(eventTypeId: string) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-type-events/${eventTypeId}`
-      const response = await axios.get(url);
+      const response = await this.axiosInstance.get(url);
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -64,11 +76,11 @@ export class MarketCatalogService {
 
   }
 
-  async getInPlayMarkets(eventTypeIds,locale?:string) {
+  async getInPlayMarkets(eventTypeIds, locale?: string) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
-      const params = {eventTypeIds,locale}
-      const response = await axios.get(url, { params });
+      const params = { eventTypeIds, locale }
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -89,7 +101,7 @@ export class MarketCatalogService {
         sportsId,
       };
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/sportsMatchOddsAndWinHighlights`
-      const response = await axios.get(url, { params });
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
 
@@ -113,7 +125,7 @@ export class MarketCatalogService {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
       const params = { ids: marketIds.join(','), local };
-      const response = await axios.get(url, { params });
+      const response = await this.axiosInstance.get(url, { params });
       return response?.data?.data ? response.data?.data : [];
     } catch (error) {
       this.logger.error(`Get  Markets : ${error}`, MarketCatalogService.name);
@@ -121,74 +133,70 @@ export class MarketCatalogService {
   }
 
 
-  async getMatchOddsMarketByEventType(eventTypeId,maxResults,locale?:string)
-  {
-    try{
-      const params = { maxResults,locale };
+  async getMatchOddsMarketByEventType(eventTypeId, maxResults, locale?: string) {
+    try {
+      const params = { maxResults, locale };
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/match-odds-markets/${eventTypeId}`
-      const response = await axios.get(url,{params} );
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     }
     catch (error) {
-    this.logger.error(`get MatchOddsMarket By Event Type: ${error}`, MarketCatalogService.name);
-  }
+      this.logger.error(`get MatchOddsMarket By Event Type: ${error}`, MarketCatalogService.name);
+    }
 
   }
-  async getTodayMarkets(eventTypeIds,locale?:string)
-  {
-    try{
+  async getTodayMarkets(eventTypeIds, locale?: string) {
+    try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-markets`
-      const params = {eventTypeIds,locale}
-      const response = await axios.get(url, {params} );
+      const params = { eventTypeIds, locale }
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
     }
-   catch (error) {
-    this.logger.error(`get today tomorrow markets: ${error}`, MarketCatalogService.name);
-  }
+    catch (error) {
+      this.logger.error(`get today tomorrow markets: ${error}`, MarketCatalogService.name);
+    }
 
 
   }
 
 
 
-  async getTomorrowMarkets(eventTypeIds,locale?:string)
-  {
-    try{
+  async getTomorrowMarkets(eventTypeIds, locale?: string) {
+    try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/tomorrow-markets`
-      const params = {eventTypeIds,locale}
-      const response = await axios.get(url, {params} );
+      const params = { eventTypeIds, locale }
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
     }
-   catch (error) {
-    this.logger.error(`get today tomorrow markets: ${error}`, MarketCatalogService.name);
-  }
+    catch (error) {
+      this.logger.error(`get today tomorrow markets: ${error}`, MarketCatalogService.name);
+    }
 
 
   }
 
-  async getNextRace(eventTypeId,locale?:string)
-  {
-    try{
-      const params = {locale} 
+  async getNextRace(eventTypeId, locale?: string) {
+    try {
+      const params = { locale }
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/next-race/${eventTypeId}`
-      const response = await axios.get(url, {params} );
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
-    }catch (error) {
-        this.logger.error(`get  next race: ${error}`, MarketCatalogService.name);
-      }
-
+    } catch (error) {
+      this.logger.error(`get  next race: ${error}`, MarketCatalogService.name);
     }
 
+  }
 
-    async getCurrencyRate( targetCurrency: string): Promise< any> {
-      try{
-        const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/currency/${targetCurrency}`
-        const response = await axios.get(url );
-        return response.data?.data;
-      }catch (error) {
-          this.logger.error(`get currency rate: ${error}`, MarketCatalogService.name);
-        }
-      }
+
+  async getCurrencyRate(targetCurrency: string): Promise<any> {
+    try {
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/currency/${targetCurrency}`
+      const response = await this.axiosInstance.get(url);
+      return response.data?.data;
+    } catch (error) {
+      this.logger.error(`get currency rate: ${error}`, MarketCatalogService.name);
+    }
+  }
 }
