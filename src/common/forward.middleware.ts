@@ -17,7 +17,7 @@ export class AuthMiddleware implements NestMiddleware {
       httpAgent: new http.Agent({
         keepAlive: true,
         maxSockets: 100,
-        maxFreeSockets: 10,
+        maxFreeSockets: 50,
         timeout: 5000,
       }),
     });
