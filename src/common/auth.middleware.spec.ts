@@ -98,7 +98,20 @@ describe('AuthMiddleware', () => {
         expect(res.json).toHaveBeenCalledWith({ message: 'Something went wrong' });
         expect(next).not.toHaveBeenCalled();
     }, 10000);
+    it('should retry after initial timeout and succeed on retry', async () => {
+        // First call times out, second call succeeds
+        mockAxios
+            .onPost(`${process.env.AUTH_REDIS_SERVICE_URL}/validate`)
+            .timeoutOnce()
+            .onPost(`${process.env.AUTH_REDIS_SERVICE_URL}/validate`)
+            .reply(200, mockSessionData);
 
+        await authMiddleware.use(req as Request, res as Response, next);
+
+        // Expect the request to succeed after retry
+        expect(req.user).toEqual(mockSessionData);
+        expect(next).toHaveBeenCalled();
+    });
 
     it('should retry and return session data on a successful final attempt', async () => {
         mockAxios
