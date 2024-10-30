@@ -55,17 +55,17 @@ export class AuthMiddleware implements NestMiddleware {
     } else {
       console.error('Error in AuthMiddleware:', JSON.stringify({
         message: error?.message,
-        request: {
-          method: req?.method,
-          url: req?.url,
-          headers: req?.headers,
-          body: req?.body,
-        },
         response: error?.response ? {
           url: `${process.env.AUTH_REDIS_SERVICE_URL}/validate`,
           status: error.response.status,
           data: error.response.data,
         } : `No response from validation service ${process.env.AUTH_REDIS_SERVICE_URL}/validate`,
+        clientRequest: {
+          method: req?.method,
+          url: req?.url,
+          headers: req?.headers,
+          body: req?.body,
+        },
       }));
 
       return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: 'Something went wrong' });
