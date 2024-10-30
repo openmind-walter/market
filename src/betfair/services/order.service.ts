@@ -1,16 +1,30 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import axios from 'axios';
+import axios, { AxiosInstance } from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
+import * as http from 'http';
+
 
 @Injectable()
 export class OrderService {
   bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
+  private axiosInstance: AxiosInstance;
+
   constructor(
     private configService: ConfigService,
     private logger: LoggerService
-  ) { }
+  ) {
+
+    this.axiosInstance = axios.create({
+      httpAgent: new http.Agent({
+        keepAlive: true,
+        maxSockets: 100,
+        maxFreeSockets: 50,
+        timeout: 5000,
+      }),
+    });
+  }
 
 
   async getlistCurrentOrders(marketIds: string, userSession: UserSession) {
@@ -18,7 +32,7 @@ export class OrderService {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order/${userSession?.session_id}`;
       const params = { marketIds };
-      const response = await axios.get(url, { params });
+      const response = await this.axiosInstance.get(url, { params });
 
       return response.data?.data;
     } catch (error) {
@@ -38,7 +52,7 @@ export class OrderService {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
       const params = { eventIds, marketIds, eventTypeIds, locale };
-      const response = await axios.get(url, { params });
+      const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     } catch (error) {
       console.log(error)
