@@ -1,29 +1,35 @@
 import { Injectable, NestMiddleware, HttpStatus } from '@nestjs/common';
 import { Request, Response, NextFunction } from 'express';
-import axios from 'axios';
-import axiosRetry from 'axios-retry'; // Import axios-retry
+import axios, { AxiosInstance } from 'axios';
 import { UserSession } from 'src/models/session';
+import * as http from 'http';
+
+
+
 
 @Injectable()
 export class AuthMiddleware implements NestMiddleware {
+  private axiosInstance: AxiosInstance;
+
   constructor() {
-    axiosRetry(axios, {
-      retries: 2,
-      retryDelay: (retryCount) => retryCount * 500,
-      retryCondition: (error) => {
-        return !error.response;
-      },
+
+    this.axiosInstance = axios.create({
+      httpAgent: new http.Agent({
+        keepAlive: true,
+        maxSockets: 100,
+        maxFreeSockets: 10,
+        timeout: 5000,
+      }),
     });
   }
+
   async use(req: Request & { user?: UserSession }, res: Response, next: NextFunction) {
     try {
       if (!process.env.AUTH_REDIS_SERVICE_URL) {
         console.error('Error: AUTH_REDIS_SERVICE_URL environment variable is not set');
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).end();
       }
-
-      // Attempt the request with retry logic applied
-      const response = await axios.post(
+      const response = await this.axiosInstance.post(
         `${process.env.AUTH_REDIS_SERVICE_URL}/validate`,
         {},
         { headers: req.headers }
@@ -73,4 +79,7 @@ export class AuthMiddleware implements NestMiddleware {
       return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ message: 'Something went wrong' });
     }
   }
+
+
+
 }
