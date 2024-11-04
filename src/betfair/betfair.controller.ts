@@ -25,7 +25,7 @@ import { Localefilter } from './dto/localetFilter';
 export class BetfairController {
   constructor(
     private marketCatalogService: MarketCatalogService,
-    private  orderService:OrderService
+    private orderService: OrderService
   ) { }
 
   @Get('currency/:targetCurrency')
@@ -38,59 +38,68 @@ export class BetfairController {
     }
   }
 
-    /**
-   * Retrieves the market catalogue for aspecific market IDs.
-   *
-   * @param marketIds The IDs of the market.
-   * @param locale Optional. The locale of the market.
-   * @returns The market catalogue for the specified market ID.
-   */
+  /**
+ * Retrieves the market catalogue for aspecific market IDs.
+ *
+ * @param marketIds The IDs of the market.
+ * @param locale Optional. The locale of the market.
+ * @returns The market catalogue for the specified market ID.
+ */
   @Get('market_status')
-  async getMarkets(@Query()  marketStatusFilter:  MarketStatusFilter) {
+  async getMarkets(@Query() marketStatusFilter: MarketStatusFilter) {
     try {
-      const idArray =  marketStatusFilter.ids ?  marketStatusFilter.ids.split(',').map((id) => id) : [];
+      const idArray = marketStatusFilter.ids ? marketStatusFilter.ids.split(',').map((id) => id) : [];
       if (idArray.length === 0) {
         throw new NotFoundException('No valid IDs provided');
       }
-      const items = await this.marketCatalogService.getMarkets(idArray,marketStatusFilter?.locale);
+      const items = await this.marketCatalogService.getMarkets(idArray, marketStatusFilter?.locale);
       if (!items) {
         throw new NotFoundException(`Market with IDs not found`);
       }
       return new ApiResponseDto(ApiMessage.SUCCESS, items);
     } catch (err) {
-      return err.status==404? new ApiResponseDto(ApiMessage.FAILURE,err.message) :new ApiResponseDto(ApiMessage.ERROR,'Something went wrong');
+      return err.status == 404 ? new ApiResponseDto(ApiMessage.FAILURE, err.message) : new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
 
 
 
   @Get('event-markets/:eventId')
-  async  getMarketByEvent(@Param('eventId') eventId: string, @Query() locaFilter?: Localefilter) 
-  {
+  async getMarketByEvent(@Param('eventId') eventId: string, @Query() locaFilter?: Localefilter) {
     try {
-     const response= await this.marketCatalogService.getMarketByEvent(eventId,locaFilter?.locale)
+      const response = await this.marketCatalogService.getMarketByEvent(eventId, locaFilter?.locale)
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
-    catch(err)
-    {
-   return new ApiResponseDto(ApiMessage.ERROR,'Something went wrong');
+    catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
   }
 
 
 
   @Get('in-play-markets')
-  async   getInPlay(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
-  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number){
+  @ApiQuery({
+    name: 'maxResults',
+    required: false,
+    description: 'Maximum number of results to return',
+    type: Number,
+  })
+  @ApiQuery({
+    name: 'eventTypeIds',
+    required: false,
+    description: 'eventTypeIds',
+    type: Number,
+  })
+  async getInPlay(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+    @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) {
 
     try {
-  
-      const response= await this.marketCatalogService.getInPlayMarkets(eventTypeIds,locaFilter?.locale, maxResults)
+
+      const response = await this.marketCatalogService.getInPlayMarkets(eventTypeIds, locaFilter?.locale, maxResults)
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
-    catch(err)
-    {
-   return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
 
   }
@@ -99,25 +108,23 @@ export class BetfairController {
   @Get('match-odds-markets/:eventTypeId')
   @ApiParam({ name: 'eventTypeId', required: true, description: 'The ID of the event type' })
   @ApiQuery({ name: 'maxResults', required: false, description: 'Maximum number of results to return', type: Number })
-  async  getMatchOddsMarketByEventType(@Param('eventTypeId') eventTypeId: string,  @Query('maxResults',new DefaultValuePipe(10), ParseIntPipe) maxResults?: number, @Query() locaFilter?: Localefilter) 
-  {
+  async getMatchOddsMarketByEventType(@Param('eventTypeId') eventTypeId: string, @Query('maxResults', new DefaultValuePipe(10), ParseIntPipe) maxResults?: number, @Query() locaFilter?: Localefilter) {
     try {
-      const response= await this.marketCatalogService.getMatchOddsMarketByEventType(eventTypeId,maxResults, locaFilter?.locale)
+      const response = await this.marketCatalogService.getMatchOddsMarketByEventType(eventTypeId, maxResults, locaFilter?.locale)
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
-    catch(err)
-    {
-   return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
     }
 
   }
 
 
- /**
-   * Retrieves cached market catalogs from Redis.
-   * @param local Locale for the request.
-   * @returns A list of market catalogs.
-   */
+  /**
+    * Retrieves cached market catalogs from Redis.
+    * @param local Locale for the request.
+    * @returns A list of market catalogs.
+    */
 
   @Get('sportsMatchOddsAndWinHighlights')
   @UsePipes(new ValidationPipe({ transform: true }))
@@ -126,7 +133,7 @@ export class BetfairController {
   ) {
     try {
       const response =
-        await this.marketCatalogService.getSportsMatchOddsAndWinHighlights( dto );
+        await this.marketCatalogService.getSportsMatchOddsAndWinHighlights(dto);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -135,11 +142,22 @@ export class BetfairController {
 
 
   @Get('today-markets')
-  async getTodayMarkets(     @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
-  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) 
-  {
+  @ApiQuery({
+    name: 'maxResults',
+    required: false,
+    description: 'Maximum number of results to return',
+    type: Number,
+  })
+  @ApiQuery({
+    name: 'eventTypeIds',
+    required: false,
+    description: 'eventTypeIds',
+    type: Number,
+  })
+  async getTodayMarkets(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+    @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) {
     try {
-    const response = await this.marketCatalogService.getTodayMarkets(eventTypeIds, locaFilter.locale, maxResults);
+      const response = await this.marketCatalogService.getTodayMarkets(eventTypeIds, locaFilter.locale, maxResults);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -148,11 +166,22 @@ export class BetfairController {
 
 
   @Get('tomorrow-markets')
-  async getTomorrowMarkets( @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
-  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) 
-  {
+  @ApiQuery({
+    name: 'maxResults',
+    required: false,
+    description: 'Maximum number of results to return',
+    type: Number,
+  })
+  @ApiQuery({
+    name: 'eventTypeIds',
+    required: false,
+    description: 'eventTypeIds',
+    type: Number,
+  })
+  async getTomorrowMarkets(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+    @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) {
     try {
-    const response = await this.marketCatalogService. getTomorrowMarkets(eventTypeIds, locaFilter?.locale, maxResults);
+      const response = await this.marketCatalogService.getTomorrowMarkets(eventTypeIds, locaFilter?.locale, maxResults);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -162,9 +191,9 @@ export class BetfairController {
 
   @Get('next-race/:eventTypeId')
   async getNextRace(
-    @Param('eventTypeId') eventTypeId: number , @Query() locaFilter?: Localefilter) {
+    @Param('eventTypeId') eventTypeId: number, @Query() locaFilter?: Localefilter) {
     try {
-      const response = await this.marketCatalogService.getNextRace(eventTypeId,locaFilter?.locale);
+      const response = await this.marketCatalogService.getNextRace(eventTypeId, locaFilter?.locale);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -173,10 +202,10 @@ export class BetfairController {
 
   @Get('current-order')
   async getlistCurrentOrders(
-    @Query('marketIds') marketIds:string ,@Req() req: Request & { user?: UserSession }) {
+    @Query('marketIds') marketIds: string, @Req() req: Request & { user?: UserSession }) {
     try {
       const userSession = req?.user;
-      const response = await this.orderService.getlistCurrentOrders(marketIds,userSession);
+      const response = await this.orderService.getlistCurrentOrders(marketIds, userSession);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -188,11 +217,11 @@ export class BetfairController {
   @ApiQuery({ name: 'eventIds', required: false, description: 'Event IDs (optional)' })
   @ApiQuery({ name: 'marketIds', required: false, description: 'Market IDs (optional)' })
   @ApiQuery({ name: 'eventTypeIds', required: false, description: 'Event Type IDs (optional)' })
-  async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }, @Query('eventIds') eventIds?:string,
-  @Query('marketIds')  marketIds?:string, @Query('eventTypeIds')  eventTypeIds?:string ) {
+  async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }, @Query('eventIds') eventIds?: string,
+    @Query('marketIds') marketIds?: string, @Query('eventTypeIds') eventTypeIds?: string) {
     try {
       const userSession = req?.user;
-      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession,eventIds,  marketIds,eventTypeIds );
+      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession, eventIds, marketIds, eventTypeIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
