@@ -76,10 +76,10 @@ export class MarketCatalogService {
 
   }
 
-  async getInPlayMarkets(eventTypeIds, locale?: string) {
+  async getInPlayMarkets(eventTypeIds, locale?: string, maxResults=100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
-      const params = { eventTypeIds, locale }
+      const params = { eventTypeIds, locale,maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     } catch (error) {
@@ -145,10 +145,10 @@ export class MarketCatalogService {
     }
 
   }
-  async getTodayMarkets(eventTypeIds, locale?: string) {
+  async getTodayMarkets(eventTypeIds, locale?: string,maxResults=100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-markets`
-      const params = { eventTypeIds, locale }
+      const params = { eventTypeIds, locale,maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
@@ -162,10 +162,10 @@ export class MarketCatalogService {
 
 
 
-  async getTomorrowMarkets(eventTypeIds, locale?: string) {
+  async getTomorrowMarkets(eventTypeIds, locale?: string,maxResults=100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/tomorrow-markets`
-      const params = { eventTypeIds, locale }
+      const params = { eventTypeIds, locale,maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 

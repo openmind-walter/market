@@ -80,11 +80,12 @@ export class BetfairController {
 
 
   @Get('in-play-markets')
-  async   getInPlay(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter ){
+  async   getInPlay(@Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number){
 
     try {
   
-      const response= await this.marketCatalogService.getInPlayMarkets(eventTypeIds,locaFilter?.locale)
+      const response= await this.marketCatalogService.getInPlayMarkets(eventTypeIds,locaFilter?.locale, maxResults)
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     }
     catch(err)
@@ -134,10 +135,11 @@ export class BetfairController {
 
 
   @Get('today-markets')
-  async getTodayMarkets(     @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter) 
+  async getTodayMarkets(     @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) 
   {
     try {
-    const response = await this.marketCatalogService.getTodayMarkets(eventTypeIds, locaFilter.locale);
+    const response = await this.marketCatalogService.getTodayMarkets(eventTypeIds, locaFilter.locale, maxResults);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -146,10 +148,11 @@ export class BetfairController {
 
 
   @Get('tomorrow-markets')
-  async getTomorrowMarkets( @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter) 
+  async getTomorrowMarkets( @Query('eventTypeIds') eventTypeIds: string, @Query() locaFilter?: Localefilter,
+  @Query('maxResults', new DefaultValuePipe(100), ParseIntPipe) maxResults?: number) 
   {
     try {
-    const response = await this.marketCatalogService. getTomorrowMarkets(eventTypeIds, locaFilter?.locale);
+    const response = await this.marketCatalogService. getTomorrowMarkets(eventTypeIds, locaFilter?.locale, maxResults);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
