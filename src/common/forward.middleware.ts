@@ -19,18 +19,18 @@ export class AuthMiddleware implements NestMiddleware {
     try {
 
 
-      req.user = {
-        session_email: 'dev-s1@bookiekit.net',
-        session_is_active: 'true',
-        session_currency: 'HKD',
-        session_roles: 'sub_account',
-        session_domain_name: 'bookiekit.net',
-        session_permissions: 'canSetTakeRisk,canViewBetStatus',
-        session_id: 'g7IY',
-        session_name: 'dev-s1-bookiekit-net',
-        session_parent_id: 'YYjY',
-        session_language: '',
-      };
+      // req.user = {
+      //   session_email: 'dev-s1@bookiekit.net',
+      //   session_is_active: 'true',
+      //   session_currency: 'HKD',
+      //   session_roles: 'sub_account',
+      //   session_domain_name: 'bookiekit.net',
+      //   session_permissions: 'canSetTakeRisk,canViewBetStatus',
+      //   session_id: 'g7IY',
+      //   session_name: 'dev-s1-bookiekit-net',
+      //   session_parent_id: 'YYjY',
+      //   session_language: '',
+      // };
 
       console.log('Authenticated user:', req?.user && JSON.stringify(req.user));
       return next();
