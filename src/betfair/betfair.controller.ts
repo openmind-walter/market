@@ -229,4 +229,16 @@ export class BetfairController {
   }
 
 
+  @Get('list-market-book')
+  @ApiQuery({ name: 'marketIds', required: true, type: String, description: 'Comma-separated list of market IDs' })
+  async getListOfMarketBoo(@Query('marketIds') marketIds: string) {
+    try {
+      const response = await this.orderService.getListOfMarketBook(marketIds);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response)
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+    }
+  }
+
+
 }

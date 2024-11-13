@@ -64,7 +64,25 @@ export class OrderService {
     }
   }
 
+  async getListOfMarketBook(marketIds) {
 
+    try {
+
+      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/list-market-book`;
+      const params = { marketIds };
+      const response = await this.axiosInstance.get(url, { params });
+      return response.data?.data;
+    } catch (error) {
+      console.log(error)
+      this.logger.error(
+        `get list market book: ${error}`,
+        OrderService.name,
+      );
+      return []
+    }
+
+
+  }
 
 
 }
