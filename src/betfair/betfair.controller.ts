@@ -19,6 +19,8 @@ import { MarketStatusFilter } from './dto/marketStatusFilter';
 import { OrderService } from './services/order.service';
 import { UserSession } from 'src/models/session';
 import { Localefilter } from './dto/localetFilter';
+import { GetSettledOrderDto } from './dto/getSettledOrderDto';
+import { BetStatus } from 'src/models';
 
 @ApiTags('Betfair')
 @Controller('bf')
@@ -235,6 +237,48 @@ export class BetfairController {
     try {
       const response = await this.orderService.getListOfMarketBook(marketIds);
       return new ApiResponseDto(ApiMessage.SUCCESS, response)
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+    }
+  }
+
+
+  @Get('settled-order')
+  @ApiQuery({
+    name: 'betIds',
+    required: true,
+    description: 'The id of the betIds',
+  })
+  @ApiQuery({
+    name: 'customerOrderRefs',
+    required: true,
+    description: 'Customer order refs',
+  })
+  @ApiQuery({
+    name: 'bf_username',
+    required: true,
+    description: 'Betfair account user name',
+  })
+  @ApiQuery({
+    name: 'betStatus',
+    required: false, // Optional since it defaults to SETTLED
+    enum: BetStatus, // Provide enum values in Swagger documentation
+    description: 'The status of the bet (SETTLED, LAPSED, CANCELED, VOIDED)',
+  })
+  @UsePipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }))
+  async getSettledOrder(@Query() query: GetSettledOrderDto) {
+    try {
+      const { betIds, customerOrderRefs, bf_username, betStatus } = query
+
+ 
+      const response = await this.orderService.getSettledOrder(
+        betIds,
+        customerOrderRefs,
+        bf_username,
+        betStatus
+      )
+      return new ApiResponseDto(ApiMessage.SUCCESS, response)
+
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
     }
