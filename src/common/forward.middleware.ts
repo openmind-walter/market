@@ -18,8 +18,6 @@ export class AuthMiddleware implements NestMiddleware {
   async use(req: Request & { user?: UserSession }, res: Response, next: NextFunction) {
     try {
 
-
-
       if (!process.env.AUTH_REDIS_SERVICE_URL) {
         console.error('Error: AUTH_REDIS_SERVICE_URL environment variable is not set');
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).end();

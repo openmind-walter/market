@@ -1,10 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import { LoggerService } from 'src/common/logger.service';
+import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { LoggerService } from 'src/common/logger.service';
+import configuration from 'src/configuration';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
-import configuration from 'src/configuration';
-import { ConfigService } from '@nestjs/config';
 import { FancyMarketUpdateDto } from './dto/fancy.market.update.dto ';
 
 
@@ -13,7 +13,7 @@ export class FancyService {
     constructor(private configService: ConfigService, private redisMutiService: RedisMultiService, private logger: LoggerService) { }
     async getFanciesEvents() {
         try {
-            return (await axios.get(`${this.configService.get('SB_REST_URL')}/fancy/events`))?.data?.data;
+            return (await axios.get(`${this.configService.get('SB_REST_URL')}/sb/events`))?.data?.data;
 
         }
         catch (error) {
@@ -32,7 +32,7 @@ export class FancyService {
                         .map(market => FancyMarketUpdateDto.fromFancyEventMarket(market));
                 };
             }
-            const fancyEvent = await axios.get(`${this.configService.get('SB_REST_URL')}/fancy/event-market/${eventId}`);
+            const fancyEvent = await axios.get(`${this.configService.get('SB_REST_URL')}/sb/fancy/event-market/${eventId}`);
             return (fancyEvent?.data?.message == "Success") ? fancyEvent?.data?.data : null
         }
         catch (error) {
