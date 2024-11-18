@@ -2,16 +2,14 @@ import { MiddlewareConsumer, Module, RequestMethod } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { BetfairModule } from './betfair/betfair.module';
-import { LoggerService } from './common';
 import { AuthMiddleware } from './common/forward.middleware';
-import { SbModule } from './sb/sb.module';
-
+import { LoggerService } from './common';
 
 
 
 @Module({
   providers: [LoggerService],
-  imports: [ConfigModule.forRoot({ isGlobal: true }), BetfairModule, SbModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), BetfairModule],
   controllers: [AppController]
 })
 export class AppModule {
