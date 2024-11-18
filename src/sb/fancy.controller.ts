@@ -1,9 +1,8 @@
-import { BadRequestException, Body, Controller, Get, Param, Put, ValidationPipe } from '@nestjs/common';
-import { ApiBody, ApiParam, ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 
-import { FancyService } from './fancy.service';
-import { FancyMarketUpdateDto } from './dto/fancy.market.update.dto ';
 import { ApiMessage, ApiResponseDto } from 'src/common';
+import { FancyService } from './fancy.service';
 
 
 @ApiTags('Fancy')

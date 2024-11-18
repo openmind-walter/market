@@ -1,7 +1,7 @@
-import { RedisModule } from 'src/redis/redis.module';
-import { FanancyController } from './fanancy.controller';
-import { FancyService } from './fancy.service';
 import { Module } from '@nestjs/common';
+import { RedisModule } from 'src/redis/redis.module';
+import { FanancyController } from './fancy.controller';
+import { FancyService } from './fancy.service';
 
 import { LoggerService } from 'src/common/logger.service';
 
@@ -12,4 +12,4 @@ import { LoggerService } from 'src/common/logger.service';
     controllers: [
         FanancyController],
 })
-export class FancyModule { }
+export class SbModule { }
