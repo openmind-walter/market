@@ -16,6 +16,6 @@ import { OrderService } from './services/order.service';
     LoggerService,
     OrderService
   ],
-  controllers: [BetfairController,NavigationController,],
+  controllers: [BetfairController,NavigationController],
 })
 export class BetfairModule {}
