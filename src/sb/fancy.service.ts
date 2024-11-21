@@ -13,7 +13,7 @@ export class FancyService {
     constructor(private configService: ConfigService, private redisMutiService: RedisMultiService, private logger: LoggerService) { }
     async getFanciesEvents() {
         try {
-            return (await axios.get(`${this.configService.get('SB_REST_URL')}/sb/events`))?.data?.data;
+            return (await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/events`))?.data?.data;
 
         }
         catch (error) {
@@ -32,7 +32,7 @@ export class FancyService {
                         .map(market => FancyMarketUpdateDto.fromFancyEventMarket(market));
                 };
             }
-            const fancyEvent = await axios.get(`${this.configService.get('SB_REST_URL')}/sb/fancy/event-market/${eventId}`);
+            const fancyEvent = await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/fancy/event-market/${eventId}`);
             return (fancyEvent?.data?.message == "Success") ? fancyEvent?.data?.data : null
         }
         catch (error) {

@@ -23,7 +23,7 @@ export class BookMakerService {
     try {
       const bookMakerData = await this.getExitBookMakerMarket(eventId);
       if (bookMakerData) return bookMakerData;
-      const bookMakerEvent = await axios.get(`${this.configService.get('SB_REST_URL')}/sb/bm/event/${eventId}`);
+      const bookMakerEvent = await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`);
       return (bookMakerEvent?.data?.message == "Success") ? bookMakerEvent?.data?.data : null
     }
     catch (error) {
