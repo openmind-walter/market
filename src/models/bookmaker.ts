@@ -21,20 +21,22 @@ export enum BookmakerRunnerStaus {
 
 
 export class BookmakerData {
+    bookmaker_id: string;
     bet_allow: number;
     event_id: string;
+    market_id: string;
     name: string;
     min_bet: number;
     is_active: number;
-    runners: Record<string, BookmakerRunner>;
+    runners: Record<string, BookmakerRunner> | BookmakerRunner[];
     type: BookmakerType;
     status: BookmakerStaus;
     max_profit: number;
     bet_delay: number;
     odd_type: BookmakerOddType;
-    max_bet: number;
+    off_play_max_bet: number;
+    is_other_rate_active: number;
 }
-
 
 export enum BookmakerType {
     MATCH_ODDS = 'MATCH_ODDS',

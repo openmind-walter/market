@@ -7,7 +7,7 @@ export class RedisMultiService implements OnModuleDestroy {
   private clients: { [name: string]: Redis } = {};
   constructor() {
     // this.initializeClient(configuration.redis.client.clientFrontEndSub, process.env.REDIS_FE_URL);
-    // this.initializeClient(configuration.redis.client.clientFrontEnd, process.env.REDIS_FE_URL);
+    this.initializeClient(configuration.redis.client.clientFrontEnd, process.env.REDIS_FE_URL);
     // this.initializeClient(configuration.redis.client.clientFrontEndPub, process.env.REDIS_FE_URL);
     this.initializeClient(configuration.redis.client.clientBackEnd, process.env.REDIS_BE_URL);
     this.initializeClient(configuration.redis.client.clientBackendEndPub, process.env.REDIS_BE_URL);
@@ -34,7 +34,20 @@ export class RedisMultiService implements OnModuleDestroy {
   }
 
 
+  async hset(client: string, key: string, field: string, value: string) {
+    const redis = this.getClient(client);
+    if (redis)
+      await redis.hset(key, field, value);
+  }
 
+
+  async hGet(client: string, key: string, field: string) {
+    const redis = this.getClient(client);
+    if (redis) {
+      return await redis.hget(key, field);
+    }
+    return null;
+  }
 
   private getClient(clientName: string): Redis {
     return this.clients[clientName];

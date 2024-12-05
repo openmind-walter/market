@@ -1,28 +1,27 @@
-import { Controller, Get, Param } from '@nestjs/common';
+import { Controller, Get, Param, Req } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
-
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { FancyService } from './fancy.service';
 import { BookMakerService } from './bookmaker.service';
+import { UserSession } from 'src/models/session';
 
-@ApiTags('SBs')
+@ApiTags('SB')
 @Controller('sb')
 export class SbController {
 
     constructor(private fancyService: FancyService, private bookMakerService: BookMakerService) { }
 
-    @Get('/fancy/events')
+    @Get('fancy/events')
     async getFancies() {
         try {
             const data = await this.fancyService.getFanciesEvents();
-
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
         }
     }
 
-    @Get('/fancy/event/:event_id')
+    @Get('fancy/event/:event_id')
     async getFancy(@Param('event_id') event_id: string) {
         try {
             const data = await this.fancyService.getFancyEvent(event_id);
@@ -33,12 +32,15 @@ export class SbController {
     }
 
     @Get('bm/event/:event_id')
-    async getBookMakerEvent(@Param('event_id') event_id: string) {
+    async getBookMakerEvent(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
         try {
-            const data = await this.bookMakerService.getBookMakerEvent(event_id);
+            const userSession = req?.user;
+            const data = await this.bookMakerService.getBookMakerEvent(event_id, userSession);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             console.error(err)
         }
     }
+
+
 }
