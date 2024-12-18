@@ -24,8 +24,6 @@ export class BookMakerService {
     bookmakerDataList: BookmakerData[],
     bookmakerIds: string[]
   ): BookmakerData[] {
-    console.log(bookmakerIds)
-    bookmakerDataList.map(bookmaker => console.log(bookmaker.bookmaker_id))
     return bookmakerDataList.filter(bookmaker =>
       bookmakerIds.includes(bookmaker.bookmaker_id)
     );
@@ -33,7 +31,7 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const bookmakerIds =   await this.getWhiteLabeBookMaker("example1.com");
+      const bookmakerIds =   await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
       console.log("bookmakerIds", userSession?.session_domain_name, bookmakerIds)
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
       if (cachedBookMakerData && bookmakerIds?.length) {
