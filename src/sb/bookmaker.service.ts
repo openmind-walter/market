@@ -32,6 +32,7 @@ export class BookMakerService {
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
       const bookmakerIds = await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
+      console.log( "bookmakerIds",userSession?.session_domain_name,bookmakerIds)
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
       if (cachedBookMakerData && bookmakerIds?.length) {
         return bookmakerIds?.length > 0
@@ -40,7 +41,7 @@ export class BookMakerService {
       }
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
       const bookMakerEvent = await axios.get(apiUrl);
-      console.log('book maker',bookMakerEvent?.data)
+      console.log('book maker', bookMakerEvent?.data)
       if (bookMakerEvent?.data?.message == "Success") {
         const apiBookMakerData = bookMakerEvent?.data?.data;
         return bookmakerIds?.length > 0
