@@ -31,7 +31,7 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const bookmakerIds =   await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
+      const bookmakerIds = await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
       console.log("bookmakerIds", userSession?.session_domain_name, bookmakerIds)
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
       if (cachedBookMakerData && bookmakerIds?.length) {
@@ -75,12 +75,12 @@ export class BookMakerService {
       if (!domainName) return []
       const redisResponse = await this.redisMutiService.hGet(
         configuration.redis.client.clientFrontEnd, domainName, BOOKMARKER_REDIS_FIELD);
-      if (redisResponse) return redisResponse.split(',');
+      if (redisResponse) return redisResponse.split(',')?.map(bmId => bmId?.trim());
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/white-label-bookmaker/${domainName}`;
       const { data } = await axios.get(apiUrl);
       if (data?.message == "Success") {
         const activeBookmakerWL = data?.data as ActiveBookmakerWLDto;
-        return activeBookmakerWL.bookmaker_ids?.map(bmId=>bmId?.trim()) || [];
+        return activeBookmakerWL.bookmaker_ids?.map(bmId => bmId?.trim()) || [];
       }
       return [];
     } catch (error) {
