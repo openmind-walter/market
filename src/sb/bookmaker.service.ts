@@ -40,6 +40,7 @@ export class BookMakerService {
       }
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
       const bookMakerEvent = await axios.get(apiUrl);
+      console.log('book maker',bookMakerEvent?.data)
       if (bookMakerEvent?.data?.message == "Success") {
         const apiBookMakerData = bookMakerEvent?.data?.data;
         return bookmakerIds?.length > 0
