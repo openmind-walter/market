@@ -24,6 +24,8 @@ export class BookMakerService {
     bookmakerDataList: BookmakerData[],
     bookmakerIds: string[]
   ): BookmakerData[] {
+    console.log(bookmakerIds)
+    bookmakerDataList.map(bookmaker => console.log(bookmaker.bookmaker_id))
     return bookmakerDataList.filter(bookmaker =>
       bookmakerIds.includes(bookmaker.bookmaker_id)
     );
@@ -31,8 +33,8 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const bookmakerIds = await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
-      console.log( "bookmakerIds",userSession?.session_domain_name,bookmakerIds)
+      const bookmakerIds =   await this.getWhiteLabeBookMaker("example1.com");
+      console.log("bookmakerIds", userSession?.session_domain_name, bookmakerIds)
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
       if (cachedBookMakerData && bookmakerIds?.length) {
         return bookmakerIds?.length > 0
@@ -41,7 +43,7 @@ export class BookMakerService {
       }
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
       const bookMakerEvent = await axios.get(apiUrl);
-      console.log('book maker', bookMakerEvent?.data)
+      console.log('book maker', bookMakerEvent?.data, this.filterBookmakersById(bookMakerEvent?.data?.data, bookmakerIds))
       if (bookMakerEvent?.data?.message == "Success") {
         const apiBookMakerData = bookMakerEvent?.data?.data;
         return bookmakerIds?.length > 0
@@ -80,7 +82,7 @@ export class BookMakerService {
       const { data } = await axios.get(apiUrl);
       if (data?.message == "Success") {
         const activeBookmakerWL = data?.data as ActiveBookmakerWLDto;
-        return activeBookmakerWL.bookmaker_ids || [];
+        return activeBookmakerWL.bookmaker_ids?.map(bmId=>bmId?.trim()) || [];
       }
       return [];
     } catch (error) {
