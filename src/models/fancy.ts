@@ -1,5 +1,14 @@
 // src/models/runner.model.ts
 
+
+export enum FancyMaraketStaus {
+    ACTIVE = "ACTIVE",
+    BALL_RUNNING = "BALL_RUNNING",
+    CLOSED = "CLOSED",
+    SUSPENDED = "SUSPENDED",
+    REMOVED = "REMOVED"
+}
+
 export class FancyEventMarket {
     id: number;
     name: string;
@@ -23,7 +32,7 @@ export class FancyEventMarket {
     bs3: number;
     l3: number;
     ls3: number;
-    status1: string;
+    status1: FancyMaraketStaus;
     status2: string;
     status3: string;
     result: any;
@@ -37,5 +46,7 @@ export class FancyEvent {
     markets: Record<string, FancyEventMarket>;
     event_id: string;
 }
+
+
 
 
