@@ -31,15 +31,17 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const bookmakerIds = await this.getWhiteLabeBookMaker(userSession.session_domain_name);
+      const bookmakerIds = await this.getWhiteLabeBookMaker(userSession?.session_domain_name);
+      console.log("bookmakerIds", userSession?.session_domain_name, bookmakerIds)
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
-      if (cachedBookMakerData) {
+      if (cachedBookMakerData && bookmakerIds?.length) {
         return bookmakerIds?.length > 0
           ? this.filterBookmakersById(cachedBookMakerData, bookmakerIds)
           : cachedBookMakerData;
       }
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
       const bookMakerEvent = await axios.get(apiUrl);
+      console.log('book maker', bookMakerEvent?.data, this.filterBookmakersById(bookMakerEvent?.data?.data, bookmakerIds))
       if (bookMakerEvent?.data?.message == "Success") {
         const apiBookMakerData = bookMakerEvent?.data?.data;
         return bookmakerIds?.length > 0
@@ -70,14 +72,15 @@ export class BookMakerService {
 
   private async getWhiteLabeBookMaker(domainName: string): Promise<string[]> {
     try {
+      if (!domainName) return []
       const redisResponse = await this.redisMutiService.hGet(
-        configuration.redis.client.clientFrontEnd, domainName, BOOKMARKER_REDIS_FIELD );
-      if (redisResponse) return redisResponse.split(',');
+        configuration.redis.client.clientFrontEnd, domainName, BOOKMARKER_REDIS_FIELD);
+      if (redisResponse) return redisResponse.split(',')?.map(bmId => bmId?.trim());
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/white-label-bookmaker/${domainName}`;
       const { data } = await axios.get(apiUrl);
       if (data?.message == "Success") {
         const activeBookmakerWL = data?.data as ActiveBookmakerWLDto;
-        return activeBookmakerWL.bookmaker_ids || [];
+        return activeBookmakerWL.bookmaker_ids?.map(bmId => bmId?.trim()) || [];
       }
       return [];
     } catch (error) {
