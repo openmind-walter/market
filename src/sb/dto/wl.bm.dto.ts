@@ -1,4 +1,5 @@
-export class ActiveBookmakerWLDto {
+export class BookmakerWLDto {
     domain_name: string;
-    bookmaker_ids: string[]
+    active_bookmakers: string[];
+    inactive_bookmakers: string[];
 }
