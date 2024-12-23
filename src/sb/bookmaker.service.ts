@@ -22,13 +22,13 @@ export class BookMakerService {
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
       const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
-      if (cachedBookMakerData) return await this.filterWLBookmakers(cachedBookMakerData, userSession?.session_domain_name);
+      if (cachedBookMakerData) return await this.filterWLBookmakers(cachedBookMakerData, userSession);
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
       const response = await axios.get(apiUrl);
       const isSuccess = response?.data?.message == "Success";
       const apiBookMakerData = response?.data?.data;
       if (isSuccess && apiBookMakerData) {
-        return await this.filterWLBookmakers(apiBookMakerData, userSession?.session_domain_name);
+        return await this.filterWLBookmakers(apiBookMakerData, userSession);
       }
       return [];
     } catch (error) {
@@ -72,42 +72,59 @@ export class BookMakerService {
 
   private async filterWLBookmakers(
     bookmakerDataList: BookmakerData[],
-    domain_name: string
+    userSession: UserSession
+
   ): Promise<BookmakerData[]> {
-    const whiteLabelData = await this.getWhiteLabeBookMaker(domain_name);
+    try {
+      if (!userSession) {
+        this.logger.error(
+          `Error  for filter WL bookmakers UserSession  not  found `,
+          BookMakerService.name
+        );
+      }
+      const { session_domain_name, session_domain_id } = userSession;
+      const whiteLabelData = await this.getWhiteLabeBookMaker(session_domain_name);
 
-    if (!whiteLabelData) {
-      const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.bookmaker_id);
-      this.saveWL_BM(domain_name, notFoundBm);
-      return bookmakerDataList;
+      if (!whiteLabelData) {
+        const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.bookmaker_id);
+        this.saveWL_BM(session_domain_id, notFoundBm);
+        return bookmakerDataList;
+      }
+
+      const { active_bookmakers, inactive_bookmakers } = whiteLabelData;
+      const notFoundBm: string[] = [];
+      const filteredBookmakers = bookmakerDataList.filter(bookmaker => {
+        if (inactive_bookmakers.includes(bookmaker.bookmaker_id)) {
+          return false;
+        }
+        if (active_bookmakers.includes(bookmaker.bookmaker_id)) {
+          return true;
+        } else {
+          notFoundBm.push(bookmaker.bookmaker_id);
+          return true;
+        }
+      });
+      this.saveWL_BM(session_domain_id, notFoundBm);
+      return filteredBookmakers;
+
+    } catch (error) {
+      this.logger.error(
+        `Error filter WL bookmakers '${userSession?.session_domain_name}': ${error.message}`,
+        BookMakerService.name
+      );
     }
-
-    const { active_bookmakers, inactive_bookmakers } = whiteLabelData;
-    const notFoundBm: string[] = [];
-    const filteredBookmakers = bookmakerDataList.filter(bookmaker => {
-      if (inactive_bookmakers.includes(bookmaker.bookmaker_id)) {
-        return false;
-      }
-      if (active_bookmakers.includes(bookmaker.bookmaker_id)) {
-        return true;
-      } else {
-        notFoundBm.push(bookmaker.bookmaker_id);
-        return true;
-      }
-    });
-    this.saveWL_BM(domain_name, notFoundBm);
-    return filteredBookmakers;
   }
 
 
-  private async saveWL_BM(domain_name: string, bookMakerIds: string[]) {
+
+  private async saveWL_BM(session_domain_id, bookMakerIds: string[]) {
     try {
-      if (!domain_name || bookMakerIds?.length == 0) return;
+      if (!session_domain_id || bookMakerIds?.length == 0) return;
       const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/white-label-bookmaker`;
-      await axios.post(apiUrl, { domain_name, bookMakerIds });
+      await axios.post(apiUrl, { white_label_id: session_domain_id, bookMakerIds });
     } catch (error) {
       this.logger.error(
-        `Error saving white label's bookmaker for domain '${domain_name}': ${error.message}`,
+        `Error saving white label's bookmaker for domain  id '${session_domain_id}': ${error.message}`,
         BookMakerService.name
       );
     }
