@@ -219,12 +219,12 @@ export class BetfairController {
   @ApiQuery({ name: 'eventIds', required: false, description: 'Event IDs (optional)' })
   @ApiQuery({ name: 'marketIds', required: false, description: 'Market IDs (optional)' })
   @ApiQuery({ name: 'eventTypeIds', required: false, description: 'Event Type IDs (optional)' })
-  @ApiQuery({name: 'getFromSource',required: false,description: 'whether to get From source or not'})
+  @ApiQuery({ name: 'getFromSource', required: false, description: 'whether to get From source or not' })
   async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }, @Query('eventIds') eventIds?: string,
-    @Query('marketIds') marketIds?: string, @Query('eventTypeIds') eventTypeIds?: string, @Query() locaFilter?: Localefilter ,@Query('getFromSource') getFromSource?: boolean,) {
+    @Query('marketIds') marketIds?: string, @Query('eventTypeIds') eventTypeIds?: string, @Query() locaFilter?: Localefilter, @Query('getFromSource') getFromSource?: boolean,) {
     try {
       const userSession = req?.user;
-      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession, eventIds, marketIds, eventTypeIds, locaFilter,getFromSource);
+      const response = await this.orderService.getlistCurrentOrdersOfUser(userSession, eventIds, marketIds, eventTypeIds, locaFilter?.locale, getFromSource);
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
@@ -271,7 +271,7 @@ export class BetfairController {
     try {
       const { betIds, customerOrderRefs, bf_username, betStatus } = query
 
- 
+
       const response = await this.orderService.getSettledOrder(
         betIds,
         customerOrderRefs,
