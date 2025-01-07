@@ -28,7 +28,7 @@ export class BookmakerData {
     name: string;
     min_bet: number;
     is_active: number;
-    runners: Record<string, BookmakerRunner> | BookmakerRunner[];
+    runners: BookmakerRunner[];
     type: BookmakerType;
     status: BookmakerStaus;
     max_profit: number;
@@ -59,7 +59,3 @@ export enum BookmakerStaus {
 
 
 
-export class Bookmaker {
-    bookmaker_id: string;
-    data: BookmakerData;
-}

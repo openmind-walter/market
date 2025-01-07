@@ -6,9 +6,10 @@ export class UserSession {
     session_language: string;
     session_name: string;
     session_email: string;
-    session_is_active:string;
+    session_is_active: string;
     session_roles: string;
-    session_domain_name:string;
+    session_domain_name: string;
+    session_domain_id: string
 }
 
 

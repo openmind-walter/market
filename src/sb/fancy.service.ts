@@ -29,11 +29,11 @@ export class FancyService {
                 const fancyeventData = JSON.parse(cahedFancyEvent);
                 if (fancyeventData) {
                     return Array.isArray(fancyeventData?.markets) && fancyeventData?.markets
-                        .map(market => FancyMarketUpdateDto.fromFancyEventMarket(market));
+                        .map(market => FancyMarketUpdateDto.fromFancyEventMarket(market, eventId)) as FancyMarketUpdateDto[];
                 };
             }
             const fancyEvent = await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/fancy/event-market/${eventId}`);
-            return (fancyEvent?.data?.message == "Success") ? fancyEvent?.data?.data : null
+            return (fancyEvent?.data?.message == "Success") ? fancyEvent?.data?.data as FancyMarketUpdateDto[] : null
         }
         catch (error) {
 
