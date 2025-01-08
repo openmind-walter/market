@@ -41,7 +41,7 @@ export class BookMakerService {
 
   async getCahedBookMakerMarket(eventId: string): Promise<BookmakerData[]> {
     try {
-      const bookMkaerData = await this.redisMutiService.get(configuration.redis.client.clientBackEnd,
+      const bookMkaerData = await this.redisMutiService.get(configuration.redis.client.clientdragonfly,
         CachedKeys.getBookMakerEvent(eventId));
       if (bookMkaerData) {
         return JSON.parse(bookMkaerData) as BookmakerData[];

@@ -23,13 +23,12 @@ export class FancyService {
     }
     async getFancyEvent(eventId: string) {
         try {
-            const cahedFancyEvent = await this.redisMutiService.get(configuration.redis.client.clientBackEnd, CachedKeys.getFacnyEvent(eventId));
+            const cahedFancyEvent = await this.redisMutiService.get(configuration.redis.client.clientdragonfly, CachedKeys.getFancyEvent((eventId)))
 
             if (cahedFancyEvent) {
-                const fancyeventData = JSON.parse(cahedFancyEvent);
-                if (fancyeventData) {
-                    return Array.isArray(fancyeventData?.markets) && fancyeventData?.markets
-                        .map(market => FancyMarketUpdateDto.fromFancyEventMarket(market, eventId)) as FancyMarketUpdateDto[];
+                const fancyeventUpdate = JSON.parse(cahedFancyEvent) as FancyMarketUpdateDto[];
+                if (fancyeventUpdate) {
+                    return fancyeventUpdate
                 };
             }
             const fancyEvent = await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/fancy/event-market/${eventId}`);
