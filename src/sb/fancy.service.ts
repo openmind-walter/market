@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
+import { FancyMarket } from 'src/models/fancy.market';
 import { UserSession } from 'src/models/session';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
@@ -26,15 +27,18 @@ export class FancyService {
         try {
             const field = CachedKeys.getFancyHashField(eventId, userSession?.session_domain_id, SERVICE_ID, '1');
             const cachedBookMakerData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
-            return cachedBookMakerData ? JSON.parse(cachedBookMakerData) : null;
+            if (cachedBookMakerData) {
+                const parsedData = JSON.parse(cachedBookMakerData) as FancyMarket;
+                return Array.isArray(parsedData) ? parsedData : [parsedData];
+            }
+            return null;
         }
         catch (error) {
-
             this.logger.error(`Get fancy event: ${error.message}`, FancyService.name);
-
         }
     }
-
-
-
 }
+
+
+
+
