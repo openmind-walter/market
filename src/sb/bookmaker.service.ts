@@ -23,7 +23,7 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const field = CachedKeys.getBookMakerHashField(eventId,4,SERVICE_ID, '');
+      const field = CachedKeys.getBookMakerHashField(eventId, userSession?.session_domain_id,SERVICE_ID, '');
       const cachedBookMakerData = await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field);
 
       return cachedBookMakerData
