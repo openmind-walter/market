@@ -13,4 +13,5 @@ export default {
       clientFrontEnd: process.env.REDIS_FE_URL+"_redis_FE"
     }
   },
+    sbHashKey: 'sb_hash_set'
 }
