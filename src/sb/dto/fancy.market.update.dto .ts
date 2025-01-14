@@ -1,7 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsEnum, IsInt, IsNumber, IsOptional, IsPositive, IsString, Min } from "class-validator";
-import { FancyEventMarket, FancyMaraketStaus } from "src/models/fancy";
 
+
+
+export enum FancyMaraketStaus {
+    ACTIVE = "ACTIVE",
+    BALL_RUNNING = "BALL_RUNNING",
+    CLOSED = "CLOSED",
+    SUSPENDED = "SUSPENDED",
+    REMOVED = "REMOVED"
+}
 
 export class FancyMarketUpdateDto {
     @ApiProperty({ description: 'Auto suspend time of the market', required: false })
@@ -95,5 +103,8 @@ export class FancyMarketUpdateDto {
     @Min(0, { message: 'Bet allow must be 0 or a positive integer' })
     bet_allow: number;
 
+    @ApiProperty({ description: ' fancy id flag', required: false })
+    @IsOptional()
+    fancy_id: string
 
 }

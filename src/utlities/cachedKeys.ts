@@ -14,4 +14,11 @@ export class CachedKeys {
     return configuration.bookMaker.topic + event_id;
   }
 
+  static getFancyHashField(eventId, wl, serviceId, providerId) {
+    return `sb_fancy_${eventId}_${wl}_${serviceId}_${providerId}`;
+  }
+
+  static getBookMakerHashField(eventId, wl: number, serviceId, providerId) {
+    return `sb_BM_${eventId}_${wl}_${serviceId}_${providerId}`;
+  }
 }

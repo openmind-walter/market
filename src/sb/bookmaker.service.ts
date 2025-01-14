@@ -9,6 +9,8 @@ import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 import { BookmakerWLDto } from './dto/wl.bm.dto';
 
+const { sbHashKey } = configuration;
+const SERVICE_ID = 'SB001'
 const BOOKMARKER_REDIS_FIELD = "bookmaker_ids"
 @Injectable()
 export class BookMakerService {
@@ -21,16 +23,20 @@ export class BookMakerService {
 
   async getBookMakerEvent(eventId: string, userSession: UserSession) {
     try {
-      const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
-      if (cachedBookMakerData) return await this.filterWLBookmakers(cachedBookMakerData, userSession);
-      const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
-      const response = await axios.get(apiUrl);
-      const isSuccess = response?.data?.message == "Success";
-      const apiBookMakerData = response?.data?.data;
-      if (isSuccess && apiBookMakerData) {
-        return await this.filterWLBookmakers(apiBookMakerData, userSession);
-      }
-      return [];
+      const field = CachedKeys.getBookMakerHashField(eventId,4,SERVICE_ID, '');
+      const cachedBookMakerData = await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field);
+
+      return cachedBookMakerData
+
+      // if (cachedBookMakerData) return await this.filterWLBookmakers(cachedBookMakerData, userSession);
+      // const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
+      // const response = await axios.get(apiUrl);
+      // const isSuccess = response?.data?.message == "Success";
+      // const apiBookMakerData = response?.data?.data;
+      // if (isSuccess && apiBookMakerData) {
+      //   return await this.filterWLBookmakers(apiBookMakerData, userSession);
+      // }
+      // return [];
     } catch (error) {
       this.logger.error(
         `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
@@ -51,6 +57,7 @@ export class BookMakerService {
       this.logger.error(`Get cahed book maker event: ${err.message}`, BookMakerService.name);
     }
   }
+
 
   private async getWhiteLabeBookMaker(domainName: string): Promise<BookmakerWLDto> {
     try {
@@ -86,7 +93,7 @@ export class BookMakerService {
       const whiteLabelData = await this.getWhiteLabeBookMaker(session_domain_name);
 
       if (!whiteLabelData) {
-        const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.bookmaker_id);
+        const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.providerId);
         this.saveWL_BM(session_domain_id, notFoundBm);
         return bookmakerDataList;
       }
@@ -94,13 +101,13 @@ export class BookMakerService {
       const { active_bookmakers, inactive_bookmakers } = whiteLabelData;
       const notFoundBm: string[] = [];
       const filteredBookmakers = bookmakerDataList.filter(bookmaker => {
-        if (inactive_bookmakers.includes(bookmaker.bookmaker_id)) {
+        if (inactive_bookmakers.includes(bookmaker.providerId)) {
           return false;
         }
-        if (active_bookmakers.includes(bookmaker.bookmaker_id)) {
+        if (active_bookmakers.includes(bookmaker.providerId)) {
           return true;
         } else {
-          notFoundBm.push(bookmaker.bookmaker_id);
+          notFoundBm.push(bookmaker.providerId);
           return true;
         }
       });
@@ -114,6 +121,8 @@ export class BookMakerService {
       );
     }
   }
+
+
 
 
 

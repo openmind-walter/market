@@ -3,11 +3,12 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
+import { UserSession } from 'src/models/session';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
-import { FancyMarketUpdateDto } from './dto/fancy.market.update.dto ';
 
-
+const { sbHashKey } = configuration;
+const SERVICE_ID = 'SB001'
 @Injectable()
 export class FancyService {
     constructor(private configService: ConfigService, private redisMutiService: RedisMultiService, private logger: LoggerService) { }
@@ -21,18 +22,11 @@ export class FancyService {
 
         }
     }
-    async getFancyEvent(eventId: string) {
+    async getFancyEvent(eventId: string, userSession: UserSession) {
         try {
-            const cahedFancyEvent = await this.redisMutiService.get(configuration.redis.client.clientdragonfly, CachedKeys.getFancyEvent((eventId)))
-
-            if (cahedFancyEvent) {
-                const fancyeventUpdate = JSON.parse(cahedFancyEvent) as FancyMarketUpdateDto[];
-                if (fancyeventUpdate) {
-                    return fancyeventUpdate
-                };
-            }
-            const fancyEvent = await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/fancy/event-market/${eventId}`);
-            return (fancyEvent?.data?.message == "Success") ? fancyEvent?.data?.data as FancyMarketUpdateDto[] : null
+            const field = CachedKeys.getFancyHashField(eventId, userSession?.session_domain_id, SERVICE_ID, '1');
+            const cachedBookMakerData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
+            return cachedBookMakerData ? JSON.parse(cachedBookMakerData) : null;
         }
         catch (error) {
 

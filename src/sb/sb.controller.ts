@@ -22,9 +22,10 @@ export class SbController {
     }
 
     @Get('fancy/event/:event_id')
-    async getFancy(@Param('event_id') event_id: string) {
+    async getFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
         try {
-            const data = await this.fancyService.getFancyEvent(event_id);
+            const userSession = req?.user;
+            const data = await this.fancyService.getFancyEvent(event_id, userSession);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')

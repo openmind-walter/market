@@ -47,6 +47,21 @@ export class RedisMultiService implements OnModuleDestroy {
     return null;
   }
 
+
+    async hGetStartWith(client: string, key: string, fieldPrefix: string): Promise<any[]> {
+      const redis = this.getClient(client);
+      if (redis) {
+        const fields = await redis.hkeys(key);
+        const matchingFields = fields.filter(field => field.startsWith(fieldPrefix));
+        const result=[];
+        for (const field of matchingFields) {
+           const value= await redis.hget(key, field);
+           if(value) result.push( JSON.parse(value));
+        }
+        return result;
+      }
+      return null;
+    }
   private getClient(clientName: string): Redis {
     return this.clients[clientName];
   }
