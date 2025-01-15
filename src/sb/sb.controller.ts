@@ -5,21 +5,40 @@ import { FancyService } from './fancy.service';
 import { BookMakerService } from './bookmaker.service';
 import { UserSession } from 'src/models/session';
 
+
 @ApiTags('SB')
 @Controller('sb')
 export class SbController {
 
     constructor(private fancyService: FancyService, private bookMakerService: BookMakerService) { }
 
-    @Get('fancy/events')
-    async getFancies() {
+    @Get('events')
+    async getEvents() {
         try {
-            const data = await this.fancyService.getFanciesEvents();
+            const data = await this.fancyService.getEvents();
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
         }
     }
+
+
+
+
+    @Get('bm-fancy/event/:event_id')
+    async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
+        try {
+            const userSession = req?.user;
+            const fancy = await this.fancyService.getFancyEvent(event_id, userSession);
+            const bookmaker = await this.fancyService.getFancyEvent(event_id, userSession);
+            const data = { bookmaker, fancy }
+            return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
+        } catch (err) {
+            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+        }
+    }
+
+
 
     @Get('fancy/event/:event_id')
     async getFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {

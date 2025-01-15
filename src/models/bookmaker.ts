@@ -24,7 +24,7 @@ export enum BookmakerRunnerStaus {
 }
 
 
-export class BookmakerData {
+export class BookmakerMarket {
     providerId: string;
     serviceId: string;
     marketId: string;
@@ -69,9 +69,5 @@ export enum BookmakerStaus {
 }
 
 
-export class Bookmaker {
-    bookmaker_id: string;
-    data: BookmakerData;
-}
 
 

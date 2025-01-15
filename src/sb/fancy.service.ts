@@ -13,7 +13,7 @@ const SERVICE_ID = 'SB001'
 @Injectable()
 export class FancyService {
     constructor(private configService: ConfigService, private redisMutiService: RedisMultiService, private logger: LoggerService) { }
-    async getFanciesEvents() {
+    async getEvents() {
         try {
             return (await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/events`))?.data?.data;
 
