@@ -62,11 +62,11 @@ export class OrderService {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
       const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
 
-      const [bfOrders, sbOrders] = await Promise.all([
+      const [bfOrdersResponse, sbOrders] = await Promise.all([
         this.axiosInstance.get(url, { params }).then(res => res.data ?? []).catch(() => []),
         this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id).catch(() => [])
       ]);
-
+      const bfOrders = Array.isArray(bfOrdersResponse?.data) ? bfOrdersResponse.data : [];
       return [...bfOrders, ...sbOrders];
     } catch (error) {
       this.logger.error(
