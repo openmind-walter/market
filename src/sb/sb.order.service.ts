@@ -15,10 +15,32 @@ export class SbOrderService {
   ) { }
 
 
-  async getSBPendingBets(userId: string, wl: any) {
+  async getSBPendingBets(userId: string, wl: any,
+    eventIds?: string,
+    marketIds?: string,
+    eventTypeIds?: string,
+  ) {
     try {
       let userPendingBets = await this.getUserSBPendingBets(userId);
       userPendingBets = userPendingBets.filter(bet => bet.BETTING_TYPE != "LINE");
+      userPendingBets = eventIds ? userPendingBets.filter(bet => bet.EVENT_ID == eventIds) : userPendingBets
+
+      const events = eventIds?.split(",")
+      if (events?.length > 0) {
+        userPendingBets = userPendingBets.filter(bet =>
+          events.includes(String(bet?.EVENT_ID)) || events.includes(bet?.EVENT_ID)
+        );
+      }
+      const markets = marketIds?.split(",")
+      if (markets?.length > 0)
+        userPendingBets = userPendingBets.filter(bet =>
+          markets.includes(String(bet?.MARKET_ID)) || markets.includes(bet?.MARKET_ID))
+
+      const eventTypes = eventTypeIds?.split(",")
+      if (eventTypes?.length > 0)
+        userPendingBets = userPendingBets.filter(bet => eventTypes.includes(String(bet?.SPORT_ID)))
+
+
       const pendingBetsWithDetails = await Promise.all(
         userPendingBets.map(async (bet) => {
           const bookMakerMarkets = await this.bookMakerService.getBookMakerEvent(bet.EVENT_ID, wl);
@@ -52,6 +74,7 @@ export class SbOrderService {
     const url = `${process.env.API_SERVER_URL}/v1/api/bf_placebet/user_pending/SB/${userId}`
     try {
       const userMarketResponse = await axios.get(url);
+      console.log(url, userMarketResponse?.data?.result)
       return (userMarketResponse?.data?.result || []) as PendingBet[];
     } catch (error) {
       this.logger.error(`Error get SB pending bets from api service url: ${url}, ${error.message}`, SbOrderService.name);

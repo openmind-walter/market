@@ -64,7 +64,9 @@ export class OrderService {
 
       const [bfOrdersResponse, sbOrders] = await Promise.all([
         this.axiosInstance.get(url, { params }).then(res => res.data ?? []).catch(() => []),
-        this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id).catch(() => [])
+        this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id, eventIds,
+          marketIds,
+          eventTypeIds).catch(() => [])
       ]);
       const bfOrders = Array.isArray(bfOrdersResponse?.data) ? bfOrdersResponse.data : [];
       return [...bfOrders, ...sbOrders];
