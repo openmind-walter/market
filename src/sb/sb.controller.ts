@@ -30,7 +30,7 @@ export class SbController {
         try {
             const userSession = req?.user;
             const fancy = await this.fancyService.getFancyEvent(event_id, userSession);
-            const bookmaker = await this.bookMakerService.getBookMakerEvent(event_id, userSession);
+            const bookmaker = await this.bookMakerService.getBookMakerEvent(event_id, userSession?.session_domain_id);
             const data = { bookmaker, fancy }
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {

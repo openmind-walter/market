@@ -21,9 +21,9 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string, userSession: UserSession) {
+  async getBookMakerEvent(eventId: string,wl) {
     try {
-      const field = CachedKeys.getBookMakerHashField(eventId, userSession?.session_domain_id, SERVICE_ID, '');
+      const field = CachedKeys.getBookMakerHashField(eventId, wl, SERVICE_ID, '');
       const cachedBookMakerData =
         await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field) as BookmakerMarket[];
 

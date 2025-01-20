@@ -5,6 +5,7 @@ import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
 import * as http from 'http';
 import { BetStatus } from 'src/models';
+import { SbOrderService } from 'src/sb/sb.order.service';
 
 
 @Injectable()
@@ -14,7 +15,8 @@ export class OrderService {
 
   constructor(
     private configService: ConfigService,
-    private logger: LoggerService
+    private logger: LoggerService,
+    private sbOrderService: SbOrderService
   ) {
 
     this.axiosInstance = axios.create({
@@ -47,22 +49,34 @@ export class OrderService {
   }
 
 
-
-  async getlistCurrentOrdersOfUser(userSession: UserSession, eventIds?: string, marketIds?, eventTypeIds?, locale?, getFromSource?) {
+  async getlistCurrentOrdersOfUser(
+    userSession: UserSession,
+    eventIds?: string,
+    marketIds?: string,
+    eventTypeIds?: string,
+    locale?: string,
+    getFromSource?: boolean
+  ): Promise<any[]> {
     try {
-
+      // Construct the URL for fetching Betfair orders
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
       const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
-      const response = await this.axiosInstance.get(url, { params });
-      return response.data?.data;
+
+      const [bfOrders, sbOrders] = await Promise.all([
+        this.axiosInstance.get(url, { params }).then(res => res.data ?? []).catch(() => []),
+        this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id).catch(() => [])
+      ]);
+
+      return [...bfOrders, ...sbOrders];
     } catch (error) {
       this.logger.error(
-        `get list current orders: ${error}`,
-        OrderService.name,
+        `Error fetching current orders: ${error.message}`,
+        OrderService.name
       );
-      return []
+      return [];
     }
   }
+
 
   async getListOfMarketBook(marketIds) {
 
