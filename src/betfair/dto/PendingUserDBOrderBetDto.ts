@@ -25,6 +25,7 @@ export class PendingUserOrderBetDto {
     betId: string;
     serviceId: string;
     providerId: string;
+    placedDate: string;
 
     constructor(init?: Partial<PendingUserOrderBetDto>) {
         Object.assign(this, init);
@@ -50,7 +51,8 @@ export class PendingUserOrderBetDto {
             betId: bet.BF_BET_ID,
             provider: bet.PROVIDER,
             serviceId: bet.SERVICE_ID,
-            providerId: bet.PROVIDER_ID
+            providerId: bet.PROVIDER_ID,
+            placedDate: bet?.PLACED_ON
         });
     }
 }
