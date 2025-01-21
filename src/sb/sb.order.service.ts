@@ -4,6 +4,9 @@ import { PendingUserOrderBetDto } from 'src/betfair/dto/PendingUserDBOrderBetDto
 import { LoggerService } from 'src/common/logger.service';
 import { PendingBet } from 'src/models/pending_bet';
 import { BookMakerService } from './bookmaker.service';
+import { FancyService } from './fancy.service';
+import { FancyMarket } from 'src/models/fancy.market';
+import { BookmakerMarket } from 'src/models/bookmaker';
 
 
 @Injectable()
@@ -11,7 +14,8 @@ export class SbOrderService {
 
   constructor(
     private logger: LoggerService,
-    private bookMakerService: BookMakerService
+    private bookMakerService: BookMakerService,
+    private fancyService: FancyService
   ) { }
 
 
@@ -43,14 +47,20 @@ export class SbOrderService {
 
       const pendingBetsWithDetails = await Promise.all(
         userPendingBets.map(async (bet) => {
-          const bookMakerMarkets = await this.bookMakerService.getBookMakerEvent(bet.EVENT_ID, wl);
-          const matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID);
+          let matchingMarket: FancyMarket | BookmakerMarket | null = null;
 
+          if (bet.BETTING_TYPE != "LINE") {
+            const bookMakerMarkets = await this.bookMakerService.getBookMakerEvent(bet.EVENT_ID, wl);
+            matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID);
+          }
+          else {
+            const fancyMarkets = await this.fancyService.getFancyEvent(bet.EVENT_ID, wl);
+            matchingMarket = fancyMarkets?.find(f => f.providerId == bet.PROVIDER_ID);
+          }
           if (!matchingMarket) return null;
-
           return {
             ...PendingUserOrderBetDto.mapPendingBetToBetOrder(bet),
-            marketName: matchingMarket.name,
+            marketName: (matchingMarket as BookmakerMarket)?.name ?? (matchingMarket as FancyMarket)?.eventName,
             eventName: matchingMarket.eventName,
             competitionName: matchingMarket.competition?.name,
             runnerName: matchingMarket.runners?.find(r => r.selectionId == bet.SELECTION_ID)?.runnerName
@@ -74,7 +84,6 @@ export class SbOrderService {
     const url = `${process.env.API_SERVER_URL}/v1/api/bf_placebet/user_pending/SB/${userId}`
     try {
       const userMarketResponse = await axios.get(url);
-      console.log(url, JSON.stringify((userMarketResponse?.data?.result || [])))
       return (userMarketResponse?.data?.result || []) as PendingBet[];
     } catch (error) {
       this.logger.error(`Error get SB pending bets from api service url: ${url}, ${error.message}`, SbOrderService.name);
