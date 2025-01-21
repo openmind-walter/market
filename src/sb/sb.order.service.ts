@@ -26,7 +26,6 @@ export class SbOrderService {
   ) {
     try {
       let userPendingBets = await this.getUserSBPendingBets(userId);
-      userPendingBets = userPendingBets.filter(bet => bet.BETTING_TYPE != "LINE");
       userPendingBets = eventIds ? userPendingBets.filter(bet => bet.EVENT_ID == eventIds) : userPendingBets
 
       const events = eventIds?.split(",")

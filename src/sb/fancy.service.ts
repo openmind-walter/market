@@ -37,11 +37,6 @@ export class FancyService {
                 return [];
             }
             let parsedData: FancyMarket = JSON.parse(cachedFancyData);
-            // Filter out suspended runners if they exist
-            const runners = parsedData?.runners?.filter(r => r.status !== FanyRunnerStaus.SUSPENDED) || [];
-
-
-            parsedData = { ...parsedData, runners };
 
             // Ensure we always return an array of FancyMarket
             return Array.isArray(parsedData) ? parsedData : [parsedData];
