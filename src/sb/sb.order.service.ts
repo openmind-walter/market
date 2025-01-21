@@ -71,7 +71,7 @@ export class SbOrderService {
 
 
   private async getUserSBPendingBets(userId: string) {
-    const url = `${process.env.API_SERVER_URL}/v1/api/sb_placebet/user_pending/${userId}`
+    const url = `${process.env.API_SERVER_URL}/v1/api/bf_placebet/user_pending/SB/${userId}`
     try {
       const userMarketResponse = await axios.get(url);
       console.log(url, JSON.stringify((userMarketResponse?.data?.result || [])))
