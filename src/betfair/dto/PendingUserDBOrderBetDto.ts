@@ -22,11 +22,11 @@ export class PendingUserOrderBetDto {
     sizeMatched: number;
     sizeRemaining: number;
     customerOrderRef: string;
-    betId: string;
     serviceId: string;
     providerId: string;
     placedDate: string;
     matchedDate: string;
+    eventId: string;
 
     constructor(init?: Partial<PendingUserOrderBetDto>) {
         Object.assign(this, init);
@@ -38,6 +38,7 @@ export class PendingUserOrderBetDto {
             id: bet.ID,
             marketId: bet.MARKET_ID,
             selectionId: bet.SELECTION_ID,
+            eventId: bet.EVENT_ID,
             side: bet.SIDE,
             size: bet.SIZE,
             price: bet.PRICE,
@@ -49,7 +50,6 @@ export class PendingUserOrderBetDto {
             sizeMatched: bet.SIZE,
             sizeRemaining: bet.SIZE_REMAINING,
             customerOrderRef: bet.ID,
-            betId: bet.BF_BET_ID,
             provider: bet.PROVIDER,
             serviceId: bet.SERVICE_ID,
             providerId: bet.PROVIDER_ID,
