@@ -69,7 +69,9 @@ export class OrderService {
           eventTypeIds).catch(() => [])
       ]);
       const bfOrders = Array.isArray(bfOrdersResponse?.data) ? bfOrdersResponse.data : [];
-      return [...bfOrders, ...sbOrders];
+      return [...bfOrders, ...sbOrders]?.sort(
+        (a, b) => Number(b?.customerOrderRef) - Number(a?.customerOrderRef)
+      );
     } catch (error) {
       this.logger.error(
         `Error fetching current orders: ${error.message}`,
