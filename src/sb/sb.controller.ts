@@ -29,7 +29,7 @@ export class SbController {
     async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
         try {
             const userSession = req?.user;
-            const fancy = await this.fancyService.getFancyEvent(event_id, userSession);
+            const fancy = await this.fancyService.getFancyEvent(event_id, userSession?.session_domain_id);
             const bookmaker = await this.bookMakerService.getBookMakerEvent(event_id, userSession?.session_domain_id);
             const data = { bookmaker, fancy }
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
@@ -44,7 +44,7 @@ export class SbController {
     async getFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
         try {
             const userSession = req?.user;
-            const data = await this.fancyService.getFancyEvent(event_id, userSession);
+            const data = await this.fancyService.getFancyEvent(event_id, userSession?.session_domain_id);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
@@ -55,7 +55,7 @@ export class SbController {
     async getBookMakerEvent(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
         try {
             const userSession = req?.user;
-            const data = await this.bookMakerService.getBookMakerEvent(event_id, userSession);
+            const data = await this.bookMakerService.getBookMakerEvent(event_id, userSession?.session_domain_id);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             console.error(err)

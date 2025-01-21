@@ -24,12 +24,12 @@ export class FancyService {
 
         }
     }
-    async getFancyEvent(eventId: string, userSession: UserSession) {
+    async getFancyEvent(eventId: string, wl) {
         try {
-            if (!userSession?.session_domain_id) {
+            if (!wl) {
                 this.logger.error('User session domain ID is required', FancyService);
             }
-            const field = CachedKeys.getFancyHashField(eventId, userSession.session_domain_id, SERVICE_ID, '1');
+            const field = CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
             const cachedFancyData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
 
             if (!cachedFancyData) {
@@ -41,7 +41,7 @@ export class FancyService {
             // Ensure we always return an array of FancyMarket
             return Array.isArray(parsedData) ? parsedData : [parsedData];
         } catch (error) {
-            this.logger.error(`Error fetching fancy event for eventId: ${eventId}, sessionDomainId: ${userSession?.session_domain_id}: ${error.message}`, FancyService.name);
+            this.logger.error(`Error fetching fancy event for eventId: ${eventId},  session domain id (wl): ${wl}: ${error.message}`, FancyService.name);
             return [];
         }
     }
