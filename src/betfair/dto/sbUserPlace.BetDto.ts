@@ -2,13 +2,11 @@ import { PendingBet } from "src/models/pending_bet";
 
 
 
-export class PendingUserOrderBetDto {
-    id: string;
+export class SB_USER_PlaceBetDto {
+    betId: string;
     marketId: string;
     selectionId: number;
     side: string;
-    size: number;
-    price: number;
     averagePriceMatched: number;
     marketName: string;
     eventName: string;
@@ -27,34 +25,54 @@ export class PendingUserOrderBetDto {
     placedDate: string;
     matchedDate: string;
     eventId: string;
+    eventTypeId: string;
+    handicap: number;
+    sizeVoided: number;
+    sizeLapsed: number;
+    sizeCancelled: number;
+    status: string;
+    priceSize: {
+        price: number,
+        size: number
+    };
 
-    constructor(init?: Partial<PendingUserOrderBetDto>) {
+
+    constructor(init?: Partial<SB_USER_PlaceBetDto>) {
         Object.assign(this, init);
     }
 
-    static mapPendingBetToBetOrder(bet: PendingBet): PendingUserOrderBetDto {
+    static mapPendingBetToBetOrder(bet: PendingBet): SB_USER_PlaceBetDto {
 
-        return new PendingUserOrderBetDto({
-            id: bet.ID,
+        return new SB_USER_PlaceBetDto({
+            betId: bet.BF_BET_ID,
             marketId: bet.MARKET_ID,
             selectionId: bet.SELECTION_ID,
             eventId: bet.EVENT_ID,
+            eventTypeId: `${bet.SPORT_ID}`,
             side: bet.SIDE,
-            size: bet.SIZE,
-            price: bet.PRICE,
+            priceSize: {
+                size: bet.SIZE,
+                price: bet.PRICE
+            },
+            handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
             potentialProfit: bet.POTENTIAL_PROFIT,
             potentialLoss: bet.POTENTIAL_LOSS,
             betSize: bet.SIZE,
             sizeMatched: bet.SIZE,
+            sizeVoided: 0,
+            sizeLapsed: 0,
+            sizeCancelled: 0,
             sizeRemaining: bet.SIZE_REMAINING,
-            customerOrderRef: bet.ID,
+            customerOrderRef: `${bet.ID}`,
             provider: bet.PROVIDER,
             serviceId: bet.SERVICE_ID,
             providerId: bet.PROVIDER_ID,
             placedDate: bet?.PLACED_ON,
-            matchedDate: bet.PLACED_ON
+            matchedDate: bet.PLACED_ON,
+            status: "EXECUTION_COMPLETE"
+
         });
     }
 }

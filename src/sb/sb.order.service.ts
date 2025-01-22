@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import axios from 'axios';
-import { PendingUserOrderBetDto } from 'src/betfair/dto/PendingUserDBOrderBetDto';
+import { SB_USER_PlaceBetDto } from 'src/betfair/dto/sbUserPlace.BetDto';
 import { LoggerService } from 'src/common/logger.service';
 import { PendingBet } from 'src/models/pending_bet';
 import { BookMakerService } from './bookmaker.service';
@@ -58,7 +58,7 @@ export class SbOrderService {
           }
           if (!matchingMarket) return null;
           return {
-            ...PendingUserOrderBetDto.mapPendingBetToBetOrder(bet),
+            ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet),
             marketName: (matchingMarket as BookmakerMarket)?.name ?? (matchingMarket as FancyMarket)?.eventName,
             eventName: matchingMarket.eventName,
             competitionName: matchingMarket.competition?.name,
