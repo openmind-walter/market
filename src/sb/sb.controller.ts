@@ -63,4 +63,27 @@ export class SbController {
     }
 
 
+    @Get('bm/market/:event_id/:provider_id')
+    async getBookmakerMarket(@Param('event_id') event_id: string, @Param('provider_id') provider_id: string, @Req() req: Request & { user?: UserSession },) {
+        try {
+            const userSession = req?.user;
+            const data = await this.bookMakerService.getMarket(event_id, provider_id, userSession?.session_domain_id);
+            return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
+        } catch (err) {
+            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+        }
+    }
+
+    @Get('fancy/market/:event_id/:provider_id')
+    async getBFancyMarket(@Param('event_id') event_id: string, @Param('provider_id') provider_id: string, @Req() req: Request & { user?: UserSession },) {
+        try {
+            const userSession = req?.user;
+            const data = await this.fancyService.getMarket(event_id, provider_id, userSession?.session_domain_id);
+            return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
+        } catch (err) {
+            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+        }
+    }
+
+
 }

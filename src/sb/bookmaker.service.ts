@@ -21,7 +21,7 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string,wl) {
+  async getBookMakerEvent(eventId: string, wl) {
     try {
       const field = CachedKeys.getBookMakerHashField(eventId, wl, SERVICE_ID, '');
       const cachedBookMakerData =
@@ -130,6 +130,18 @@ export class BookMakerService {
         `Error saving white label's bookmaker for domain  id '${session_domain_id}': ${error.message}`,
         BookMakerService.name
       );
+    }
+  }
+
+
+  async getMarket(eventId: string, providerId, wl) {
+    try {
+      const bmMarkets = await this.getBookMakerEvent(eventId, wl);
+      return bmMarkets?.filter(bm => bm.providerId == providerId);
+    }
+    catch (error) {
+      this.logger.error(`Error fetching bookmaker  maket : ${eventId},  session domain id (wl): ${wl}: ${error.message}`, BookMakerService.name);
+      return null;
     }
   }
 }
