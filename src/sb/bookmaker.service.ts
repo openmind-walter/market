@@ -137,7 +137,7 @@ export class BookMakerService {
   async getMarket(eventId: string, providerId, wl) {
     try {
       const bmMarkets = await this.getBookMakerEvent(eventId, wl);
-      return bmMarkets?.filter(bm => bm.providerId == providerId);
+      return bmMarkets?.find(bm => bm.providerId == providerId);
     }
     catch (error) {
       this.logger.error(`Error fetching bookmaker  maket : ${eventId},  session domain id (wl): ${wl}: ${error.message}`, BookMakerService.name);
