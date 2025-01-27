@@ -34,6 +34,7 @@ export class BookmakerMarket {
     minBet: number;
     isActive: number;
     bettingType: string;
+    descriptionPrefix: string;
     betAllow: number;
     type: BookmakerType;
     status: BookmakerStaus;

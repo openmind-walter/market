@@ -13,6 +13,7 @@ export class SB_USER_PlaceBetDto {
     competitionName: string;
     runnerName: string;
     bettingType: string;
+    descriptionPrefix: string;
     potentialProfit: number;
     potentialLoss: number;
     betSize: number;
@@ -41,7 +42,7 @@ export class SB_USER_PlaceBetDto {
         Object.assign(this, init);
     }
 
-    static mapPendingBetToBetOrder(bet: PendingBet): SB_USER_PlaceBetDto {
+    static mapPendingBetToBetOrder(bet: PendingBet, descriptionPrefix): SB_USER_PlaceBetDto {
 
         return new SB_USER_PlaceBetDto({
             betId: bet.BF_BET_ID,
@@ -57,6 +58,7 @@ export class SB_USER_PlaceBetDto {
             handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
+            descriptionPrefix,
             potentialProfit: bet.POTENTIAL_PROFIT,
             potentialLoss: bet.POTENTIAL_LOSS,
             betSize: bet.SIZE,

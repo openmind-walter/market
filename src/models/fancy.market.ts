@@ -8,6 +8,7 @@ export interface FancyMarket {
   eventId: string;
   eventName?: string;
   bettingType: string;
+  descriptionPrefix: string;
   eventType?: EventType;
   competition?: Competition;
   topic?: string;

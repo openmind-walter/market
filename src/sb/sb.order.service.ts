@@ -58,7 +58,7 @@ export class SbOrderService {
           }
           if (!matchingMarket) return null;
           return {
-            ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet),
+            ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet,matchingMarket.descriptionPrefix),
             marketName: (matchingMarket as BookmakerMarket)?.name ?? (matchingMarket as FancyMarket)?.eventName,
             eventName: matchingMarket.eventName,
             competitionName: matchingMarket.competition?.name,
