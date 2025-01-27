@@ -1,9 +1,11 @@
-import { Controller, Get, Param, Req } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { Controller, Get, Param, Query, Req, UsePipes, ValidationPipe } from '@nestjs/common';
+import { ApiExtraModels, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { FancyService } from './fancy.service';
 import { BookMakerService } from './bookmaker.service';
 import { UserSession } from 'src/models/session';
+import { getSbMarketParam } from 'src/models/sb.marketParam';
+import { MarketQueryDto } from './dto/marketQueryDto';
 
 
 @ApiTags('SB')
@@ -85,5 +87,43 @@ export class SbController {
         }
     }
 
+    @ApiExtraModels(MarketQueryDto)
+    @ApiQuery({
+        name: 'ids',
+        description: 'A comma-separated list of market IDs in the format <descriptionPrefix>_<eventId>_<providerId>',
+        required: true,
+        example: 'fancy_123_456,bookmaker_789_101',
+        schema: {
+            type: 'string',
+            pattern: '^([a-zA-Z]+_\\d+_\\d+,)*([a-zA-Z]+_\\d+_\\d+)$',
+        },
+    })
+    @UsePipes(new ValidationPipe({ transform: true }))
+    @Get('markets')
+    async getMarkets(@Query() query: MarketQueryDto, @Req() req: Request & { user?: UserSession }) {
+        try {
+            const marketParams = getSbMarketParam(query.ids);
+            if (marketParams.length == 0) {
+                return new ApiResponseDto(ApiMessage.ERROR, 'Invalid marketids')
+            }
+            const fancyMarketParms = marketParams.filter(m => m.descriptionPrefix?.toLocaleLowerCase().trim() == 'fancy');
+            const bookmakerMarketParms = marketParams.filter(m => m.descriptionPrefix?.toLocaleLowerCase().trim() == 'bookmaker');
+            const userSession = req?.user;
+
+            const bookmakerMarkets = await Promise.all(bookmakerMarketParms.map(async m =>
+                this.bookMakerService.getMarket(m.eventId, m.providerId, userSession?.session_domain_id)
+            ));
+            const fancyMarkets = await Promise.all(fancyMarketParms.map(async m =>
+                this.fancyService.getMarket(m.eventId, m.providerId, userSession?.session_domain_id)
+            ));
+            const data = [...bookmakerMarkets, ...fancyMarkets]?.filter(Boolean);
+            return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
+        } catch (err) {
+            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+        }
+    }
+
 
 }
+
+

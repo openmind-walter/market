@@ -27,13 +27,13 @@ export class FancyService {
     async getFancyEvent(eventId: string, wl) {
         try {
             if (!wl) {
-                this.logger.error('User session domain ID is required', FancyService);
+                this.logger.error('User session domain ID is required', FancyService.name);
             }
             const field = CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
             const cachedFancyData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
 
             if (!cachedFancyData) {
-                this.logger.error(`No cached fancy data found for field: ${field}`, FancyService);
+                this.logger.error(`No cached fancy data found for field: ${field}`, FancyService.name);
                 return [];
             }
             let parsedData: FancyMarket = JSON.parse(cachedFancyData);
