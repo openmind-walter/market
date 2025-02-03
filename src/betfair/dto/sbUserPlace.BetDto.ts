@@ -36,7 +36,7 @@ export class SB_USER_PlaceBetDto {
         price: number,
         size: number
     };
-
+    fOdds?: number;
 
     constructor(init?: Partial<SB_USER_PlaceBetDto>) {
         Object.assign(this, init);
@@ -55,6 +55,7 @@ export class SB_USER_PlaceBetDto {
                 size: Number(bet.SIZE),
                 price: Number(bet.PRICE),
             },
+            fOdds: bet?.F_ODDS,
             handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
