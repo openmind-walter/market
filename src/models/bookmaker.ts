@@ -1,10 +1,14 @@
+import { Competition, EventType } from "./bfApiTypes";
+
+
 export class BookmakerRunner {
-    name: string;
-    selection_id: string;
-    back_price: number;
-    lay_price: number;
-    back_volume: number;
-    lay_volume: number;
+    selectionId: number;
+    runnerName: string;
+    backPrice: number;
+    layPrice: number;
+    backVolume: number;
+    layVolume: number;
+    handicap: number;
     sort: number;
     status: BookmakerRunnerStaus;
 }
@@ -20,27 +24,35 @@ export enum BookmakerRunnerStaus {
 }
 
 
-export class BookmakerData {
-    bookmaker_id: string;
-    bet_allow: number;
-    event_id: string;
-    market_id: string;
+export class BookmakerMarket {
+    providerId: string;
+    serviceId: string;
+    marketId: string;
     name: string;
-    min_bet: number;
-    is_active: number;
-    runners: BookmakerRunner[];
+    eventId: string;
+    eventName?: string;
+    minBet: number;
+    isActive: number;
+    bettingType: string;
+    descriptionPrefix: string;
+    betAllow: number;
     type: BookmakerType;
     status: BookmakerStaus;
-    max_profit: number;
-    bet_delay: number;
-    odd_type: BookmakerOddType;
-    off_play_max_bet: number;
-    is_other_rate_active: number;
+    maxProfit: number;
+    betDelay: number;
+    oddType: BookmakerOddType;
+    offPlayMaxBet: number;
+    isOtherRateActive: number;
+    eventType?: EventType;
+    competition?: Competition;
+    runners: BookmakerRunner[];
 }
+
 
 export enum BookmakerType {
     MATCH_ODDS = 'MATCH_ODDS',
-    TO_WIN_THE_TOSS = 'TO_WIN_THE_TOSS'
+    TO_WIN_THE_TOSS = 'TO_WIN_THE_TOSS',
+    EXTRA_BOOKMAKER = 'EXTRA_BOOKMAKER'
 }
 
 export enum BookmakerOddType {
@@ -56,6 +68,7 @@ export enum BookmakerStaus {
     SUSPENDED = "SUSPENDED",
     REMOVED = "REMOVED"
 }
+
 
 
 

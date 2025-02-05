@@ -3,12 +3,14 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
-import { BookmakerData } from 'src/models/bookmaker';
+import { BookmakerMarket, BookmakerRunnerStaus } from 'src/models/bookmaker';
 import { UserSession } from 'src/models/session';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 import { BookmakerWLDto } from './dto/wl.bm.dto';
 
+const { sbHashKey } = configuration;
+const SERVICE_ID = 'SB001'
 const BOOKMARKER_REDIS_FIELD = "bookmaker_ids"
 @Injectable()
 export class BookMakerService {
@@ -19,18 +21,14 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string, userSession: UserSession) {
+  async getBookMakerEvent(eventId: string, wl) {
     try {
-      const cachedBookMakerData = await this.getCahedBookMakerMarket(eventId);
-      if (cachedBookMakerData) return await this.filterWLBookmakers(cachedBookMakerData, userSession);
-      const apiUrl = `${this.configService.get('SB_REST_SERVER_URL')}/sb/bm/event/${eventId}`;
-      const response = await axios.get(apiUrl);
-      const isSuccess = response?.data?.message == "Success";
-      const apiBookMakerData = response?.data?.data;
-      if (isSuccess && apiBookMakerData) {
-        return await this.filterWLBookmakers(apiBookMakerData, userSession);
-      }
-      return [];
+      const field = CachedKeys.getBookMakerHashField(eventId, wl, SERVICE_ID, '');
+      const cachedBookMakerData =
+        await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field) as BookmakerMarket[];
+
+      return cachedBookMakerData?.length > 0 ? this.filterOutSettledMarket(cachedBookMakerData) : []
+
     } catch (error) {
       this.logger.error(
         `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
@@ -39,18 +37,21 @@ export class BookMakerService {
     }
   }
 
-  async getCahedBookMakerMarket(eventId: string): Promise<BookmakerData[]> {
-    try {
-      const bookMkaerData = await this.redisMutiService.get(configuration.redis.client.clientBackEnd,
-        CachedKeys.getBookMakerEvent(eventId));
-      if (bookMkaerData) {
-        return JSON.parse(bookMkaerData) as BookmakerData[];
-      }
-    }
-    catch (err) {
-      this.logger.error(`Get cahed book maker event: ${err.message}`, BookMakerService.name);
-    }
+
+
+
+
+  private filterOutSettledMarket(booKmakers: BookmakerMarket[]) {
+    return booKmakers.map(bookmaker => {
+      const runners = bookmaker?.runners.map(runner => {
+        return (runner?.status == BookmakerRunnerStaus.LOSER || runner?.status == BookmakerRunnerStaus.WINNER) ?
+          { ...runner, status: BookmakerRunnerStaus.CLOSED } : runner
+      })
+      return { ...bookmaker, runners }
+    })
   }
+
+
 
   private async getWhiteLabeBookMaker(domainName: string): Promise<BookmakerWLDto> {
     try {
@@ -71,10 +72,10 @@ export class BookMakerService {
   }
 
   private async filterWLBookmakers(
-    bookmakerDataList: BookmakerData[],
+    bookmakerDataList: BookmakerMarket[],
     userSession: UserSession
 
-  ): Promise<BookmakerData[]> {
+  ): Promise<BookmakerMarket[]> {
     try {
       if (!userSession) {
         this.logger.error(
@@ -86,7 +87,7 @@ export class BookMakerService {
       const whiteLabelData = await this.getWhiteLabeBookMaker(session_domain_name);
 
       if (!whiteLabelData) {
-        const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.bookmaker_id);
+        const notFoundBm = bookmakerDataList.map(bookmaker => bookmaker.providerId);
         this.saveWL_BM(session_domain_id, notFoundBm);
         return bookmakerDataList;
       }
@@ -94,13 +95,13 @@ export class BookMakerService {
       const { active_bookmakers, inactive_bookmakers } = whiteLabelData;
       const notFoundBm: string[] = [];
       const filteredBookmakers = bookmakerDataList.filter(bookmaker => {
-        if (inactive_bookmakers.includes(bookmaker.bookmaker_id)) {
+        if (inactive_bookmakers.includes(bookmaker.providerId)) {
           return false;
         }
-        if (active_bookmakers.includes(bookmaker.bookmaker_id)) {
+        if (active_bookmakers.includes(bookmaker.providerId)) {
           return true;
         } else {
-          notFoundBm.push(bookmaker.bookmaker_id);
+          notFoundBm.push(bookmaker.providerId);
           return true;
         }
       });
@@ -117,6 +118,8 @@ export class BookMakerService {
 
 
 
+
+
   private async saveWL_BM(session_domain_id, bookMakerIds: string[]) {
     try {
       if (!session_domain_id || bookMakerIds?.length == 0) return;
@@ -127,6 +130,18 @@ export class BookMakerService {
         `Error saving white label's bookmaker for domain  id '${session_domain_id}': ${error.message}`,
         BookMakerService.name
       );
+    }
+  }
+
+
+  async getMarket(eventId: string, providerId, wl) {
+    try {
+      const bmMarkets = await this.getBookMakerEvent(eventId, wl);
+      return bmMarkets?.find(bm => bm.providerId == providerId);
+    }
+    catch (error) {
+      this.logger.error(`Error fetching bookmaker  maket : ${eventId},  session domain id (wl): ${wl}: ${error.message}`, BookMakerService.name);
+      return null;
     }
   }
 }

@@ -6,10 +6,11 @@ import { NavigationController } from './navigation.controller';
 import { MarketCatalogService } from './services/market-catalog.service';
 import { NavigationService } from './services/navigation.service';
 import { OrderService } from './services/order.service';
+import { SbModule } from 'src/sb/sb.module';
 
 
 @Module({
-  imports: [HttpModule,],
+  imports: [HttpModule,SbModule],
   providers: [
     MarketCatalogService,
     NavigationService,

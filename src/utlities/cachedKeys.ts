@@ -5,7 +5,7 @@ import configuration from "src/configuration";
 export class CachedKeys {
 
 
-  static getFacnyEvent(event_id: string) {
+  static getFancyEvent(event_id: string) {
     return configuration.fancy.topic + event_id;
   }
 
@@ -14,4 +14,11 @@ export class CachedKeys {
     return configuration.bookMaker.topic + event_id;
   }
 
+  static getFancyHashField(eventId, wl, serviceId, providerId) {
+    return `sb_fancy_${eventId}_${wl}-${serviceId}_${providerId}`;
+  }
+
+  static getBookMakerHashField(eventId, wl, serviceId, providerId) {
+    return `sb_BM_${eventId}_${wl}-${serviceId}_${providerId}`;
+  }
 }

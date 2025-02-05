@@ -1,7 +1,15 @@
 import { ApiProperty, ApiPropertyOptional } from "@nestjs/swagger";
 import { IsEnum, IsInt, IsNumber, IsOptional, IsPositive, IsString, Min } from "class-validator";
-import { FancyEventMarket, FancyMaraketStaus } from "src/models/fancy";
 
+
+
+export enum FancyMaraketStaus {
+    ACTIVE = "ACTIVE",
+    BALL_RUNNING = "BALL_RUNNING",
+    CLOSED = "CLOSED",
+    SUSPENDED = "SUSPENDED",
+    REMOVED = "REMOVED"
+}
 
 export class FancyMarketUpdateDto {
     @ApiProperty({ description: 'Auto suspend time of the market', required: false })
@@ -94,25 +102,9 @@ export class FancyMarketUpdateDto {
     @IsOptional()
     @Min(0, { message: 'Bet allow must be 0 or a positive integer' })
     bet_allow: number;
-    static fromFancyEventMarket(fancyMarket: FancyEventMarket, eventId: string): FancyMarketUpdateDto {
-        const dto = new FancyMarketUpdateDto();
-        dto.marketId = fancyMarket?.id?.toString();
-        dto.eventId = eventId;
-        dto.marketName = fancyMarket?.name;
-        dto.priority = fancyMarket?.priority ? Number(fancyMarket?.priority) : null;
-        dto.minBetSize = fancyMarket?.min_bet ? Number(fancyMarket.min_bet) : null;
-        dto.maxBetSize = fancyMarket?.max_bet ? Number(fancyMarket.max_bet) : null;
-        dto.priceYes = fancyMarket?.b1 ? Number(fancyMarket?.b1) : null;
-        dto.spreadYes = fancyMarket.bs1 ? Number(fancyMarket.bs1) : null;
-        dto.priceNo = fancyMarket?.l1 ? Number(fancyMarket?.l1) : null;
-        dto.spreadNo = fancyMarket?.ls1 ? Number(fancyMarket?.ls1) : null;
-        dto.in_play = fancyMarket?.in_play ? Number(fancyMarket?.in_play) : null;
-        dto.is_active = fancyMarket?.is_active ? Number(fancyMarket?.is_active) : null;
-        dto.priceResult = fancyMarket.result;
-        dto.bet_allow = fancyMarket.bet_allow ? Number(fancyMarket?.bet_allow) : null;
-        dto.status = fancyMarket.status1
-        dto.auto_suspend_time = fancyMarket.auto_suspend_time
-        return dto;
-    }
+
+    @ApiProperty({ description: ' fancy id flag', required: false })
+    @IsOptional()
+    fancy_id: string
 
 }
