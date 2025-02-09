@@ -62,7 +62,8 @@ export class SbOrderService {
             marketName: (matchingMarket as BookmakerMarket)?.name ?? (matchingMarket as FancyMarket)?.eventName,
             eventName: matchingMarket.eventName,
             competitionName: matchingMarket.competition?.name,
-            runnerName: matchingMarket.runners?.find(r => r.selectionId == bet.SELECTION_ID)?.runnerName
+            runnerName: matchingMarket.runners?.find(r => r.selectionId == bet.SELECTION_ID)?.runnerName,
+            topic:(matchingMarket as BookmakerMarket)?.topic ?? (matchingMarket as FancyMarket)?.topic,
           };
         })
       );
