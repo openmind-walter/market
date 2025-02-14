@@ -55,7 +55,7 @@ export class SB_USER_PlaceBetDto {
                 size: Number(bet.SIZE),
                 price: Number(bet.PRICE),
             },
-            fOdds: bet?.F_ODDS,
+            fOdds: bet?.F_ODDS ? Math.round((bet.F_ODDS - 1) * 100) : 0,
             handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
