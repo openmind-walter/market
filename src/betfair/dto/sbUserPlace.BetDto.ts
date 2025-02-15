@@ -57,7 +57,7 @@ export class SB_USER_PlaceBetDto {
                 price: Number(bet.PRICE),
             },
             fOdds: bet?.F_ODDS,
-            dfOdds: bet?.F_ODDS ? Math.round((Number(bet.F_ODDS) - 1) * 100) : 0,
+            dfOdds: bet?.PROVIDER === 'SB' ? Math.round((Number(bet.F_ODDS) - 1) * 100) : bet?.F_ODDS,
             handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
