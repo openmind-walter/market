@@ -58,12 +58,12 @@ export class SbOrderService {
           }
           if (!matchingMarket) return null;
           return {
-            ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet,matchingMarket.descriptionPrefix),
-            marketName: (matchingMarket as BookmakerMarket)?.name ?? (matchingMarket as FancyMarket)?.eventName,
+            ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet, matchingMarket.descriptionPrefix),
+            marketName: (matchingMarket as BookmakerMarket)?.name ?? "Runs",
             eventName: matchingMarket.eventName,
             competitionName: matchingMarket.competition?.name,
             runnerName: matchingMarket.runners?.find(r => r.selectionId == bet.SELECTION_ID)?.runnerName,
-            topic:(matchingMarket as BookmakerMarket)?.topic ?? (matchingMarket as FancyMarket)?.topic,
+            topic: (matchingMarket as BookmakerMarket)?.topic ?? (matchingMarket as FancyMarket)?.topic,
           };
         })
       );
