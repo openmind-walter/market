@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
-import { BookmakerMarket, BookmakerRunnerStaus } from 'src/models/bookmaker';
+import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus } from 'src/models/bookmaker';
 import { UserSession } from 'src/models/session';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
@@ -21,13 +21,15 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string, wl) {
+  async getBookMakerEvent(eventId: string, wl, filerOutClosedMarket?: boolean) {
     try {
       const field = CachedKeys.getBookMakerHashField(eventId, wl, SERVICE_ID, '');
       const cachedBookMakerData =
         await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field) as BookmakerMarket[];
 
-      return cachedBookMakerData?.length > 0 ? this.filterOutSettledMarket(cachedBookMakerData) : []
+      return cachedBookMakerData?.length > 0 ? (filerOutClosedMarket ? this.processSettledRunnersBMMarket(cachedBookMakerData)
+        ?.filter(booKmaker => booKmaker.status != BookmakerStaus.CLOSED) :
+        this.processSettledRunnersBMMarket(cachedBookMakerData)) : []
 
     } catch (error) {
       this.logger.error(
@@ -41,7 +43,7 @@ export class BookMakerService {
 
 
 
-  private filterOutSettledMarket(booKmakers: BookmakerMarket[]) {
+  private processSettledRunnersBMMarket(booKmakers: BookmakerMarket[]) {
     return booKmakers.map(bookmaker => {
       const runners = bookmaker?.runners.map(runner => {
         return (runner?.status == BookmakerRunnerStaus.LOSER || runner?.status == BookmakerRunnerStaus.WINNER) ?

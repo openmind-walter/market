@@ -3,11 +3,9 @@ import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
-import { FancyMarket, FanyRunnerStaus } from 'src/models/fancy.market';
-import { UserSession } from 'src/models/session';
+import { FancyMarket } from 'src/models/fancy.market';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
-import { FancyMaraketStaus } from './dto/fancy.market.update.dto ';
 
 const { sbHashKey } = configuration;
 const SERVICE_ID = 'SB001'
@@ -24,12 +22,12 @@ export class FancyService {
 
         }
     }
-    async getFancyEvent(eventId: string, wl) {
+    async getFancyEvent(eventId: string, wl, cached?: boolean) {
         try {
             if (!wl) {
                 this.logger.error('User session domain ID is required', FancyService.name);
             }
-            const field = CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
+            const field = cached ? CachedKeys.getFancyStoreHashField(eventId, wl, SERVICE_ID, '1') : CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
             const cachedFancyData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
 
             if (!cachedFancyData) {
@@ -50,7 +48,7 @@ export class FancyService {
 
     async getMarket(eventId: string, providerId, wl) {
         try {
-            const fancyMarkets = await this.getFancyEvent(eventId, wl);
+            const fancyMarkets = await this.getFancyEvent(eventId, wl, true);
             return fancyMarkets?.find(bm => bm.providerId == providerId);
         }
         catch (error) {

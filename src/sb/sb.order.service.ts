@@ -53,7 +53,7 @@ export class SbOrderService {
             matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID);
           }
           else {
-            const fancyMarkets = await this.fancyService.getFancyEvent(bet.EVENT_ID, wl);
+            const fancyMarkets = await this.fancyService.getFancyEvent(bet.EVENT_ID, wl, true);
             matchingMarket = fancyMarkets?.find(f => f.providerId == bet.PROVIDER_ID);
           }
           if (!matchingMarket) return null;

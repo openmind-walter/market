@@ -21,4 +21,8 @@ export class CachedKeys {
   static getBookMakerHashField(eventId, wl, serviceId, providerId) {
     return `sb_BM_${eventId}_${wl}-${serviceId}_${providerId}`;
   }
+
+  static getFancyStoreHashField(eventId, wl, serviceId, providerId) {
+    return `sb_fancy_store_${eventId}_${wl}-${serviceId}_${providerId}`;
+  }
 }
