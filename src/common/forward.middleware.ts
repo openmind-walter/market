@@ -30,7 +30,7 @@ export class AuthMiddleware implements NestMiddleware {
 
       if (response) {
         req.user = response.data as UserSession;
-        console.log('Authenticated user:', req?.user && JSON.stringify(req.user));
+      //  console.log('Authenticated user:', req?.user && JSON.stringify(req.user));
         return next();
       } else {
         this.handleUnauthorized(res, req);
