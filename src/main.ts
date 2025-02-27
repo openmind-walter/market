@@ -1,7 +1,6 @@
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
-import { LatencyInterceptor } from './common/latency.interceptor';
 import * as compression from 'compression';
 import helmet from 'helmet';
 async function bootstrap() {
@@ -14,7 +13,6 @@ async function bootstrap() {
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-  app.useGlobalInterceptors(new LatencyInterceptor());
   app.use(helmet());
   app.use(compression());
   app.enableCors();
