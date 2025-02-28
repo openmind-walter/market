@@ -41,12 +41,12 @@ export class AuthMiddleware implements NestMiddleware {
   }
 
   private handleUnauthorized(res: Response, req: Request) {
-    console.log('Unauthorized request:', JSON.stringify({
-      method: req.method,
-      url: req?.url,
-      headers: req?.headers,
-      body: req?.body,
-    }));
+    // console.log('Unauthorized request:', JSON.stringify({
+    //   method: req.method,
+    //   url: req?.url,
+    //   headers: req?.headers,
+    //   body: req?.body,
+    // }));
     return res.status(HttpStatus.UNAUTHORIZED).json({ message: 'Unauthorized access' });
   }
 
