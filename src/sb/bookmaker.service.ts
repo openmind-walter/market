@@ -48,7 +48,7 @@ export class BookMakerService {
       const runners = bookmaker?.runners.map(runner => {
         return (runner?.status == BookmakerRunnerStaus.LOSER || runner?.status == BookmakerRunnerStaus.WINNER) ?
           { ...runner, status: BookmakerRunnerStaus.CLOSED } : runner
-      })
+      })?.sort((a, b) => a?.sort - b?.sort);
       return { ...bookmaker, runners }
     })
   }
