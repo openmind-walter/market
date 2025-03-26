@@ -1,41 +1,56 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
 import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus } from 'src/models/bookmaker';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 
-const { sbHashKey } = configuration;
-const SERVICE_ID = 'SB001'
-const BOOKMARKER_REDIS_FIELD = "bookmaker_ids"
+const { sbHashKey, sb_service_id, bf_bm_service_id } = configuration;
+
 @Injectable()
 export class BookMakerService {
 
   constructor(
     private logger: LoggerService,
-    private configService: ConfigService,
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string, wl, filerOutClosedMarket?: boolean) {
-    try {
-      const field = CachedKeys.getBookMakerHashField(eventId, wl, SERVICE_ID, '');
-      const cachedBookMakerData =
-        await this.redisMutiService.hGetStartWith(configuration.redis.client.clientdragonfly, sbHashKey, field) as BookmakerMarket[];
-           const enabledBookmakers= cachedBookMakerData?.length > 0 ?this.getEnabledBookmakers(cachedBookMakerData):[];
-      return  enabledBookmakers?.length > 0 ? (filerOutClosedMarket ? this.processSettledRunnersBMMarket(enabledBookmakers)
-        ?.filter(booKmaker => booKmaker.status != BookmakerStaus.CLOSED) :
-        this.processSettledRunnersBMMarket(enabledBookmakers)) : [];
-
-    } catch (error) {
-      this.logger.error(
-        `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
-        BookMakerService.name
-      );
-    }
+    async getBookMakerEvent(eventId: string, wl, filterOutClosedMarket = false) {
+      try {
+          const client = configuration.redis.client.clientdragonfly;
+          const sbField = CachedKeys.getBookMakerHashField(eventId, wl, sb_service_id, '');
+          const bfField = CachedKeys.getBookMakerHashField(eventId, wl, bf_bm_service_id, '');
+  
+          const [cachedSB, cachedBF] = await Promise.all([
+              this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
+              this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>
+          ]);
+  
+          const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket);
+          const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket);
+  
+          return [...sbBM, ...sbBF];
+      } catch (error) {
+          this.logger.error(
+              `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
+              BookMakerService.name
+          );
+      }
   }
-
+  
+ 
+  private processBookmakerData(bookmakerData: BookmakerMarket[], filterOutClosedMarket: boolean): BookmakerMarket[] {
+      if (!bookmakerData?.length) return [];
+  
+      const enabledBookmakers = this.getEnabledBookmakers(bookmakerData);
+      if (!enabledBookmakers.length) return [];
+  
+      const processedMarkets = this.processSettledRunnersBMMarket(enabledBookmakers);
+      return filterOutClosedMarket 
+          ? processedMarkets.filter(bookmaker => bookmaker.status !== BookmakerStaus.CLOSED)
+          : processedMarkets;
+  }
+  
 
 
 
