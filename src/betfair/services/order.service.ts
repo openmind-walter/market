@@ -6,6 +6,8 @@ import { UserSession } from 'src/models/session';
 import * as http from 'http';
 import { BetStatus } from 'src/models';
 import { SbOrderService } from 'src/sb/sb.order.service';
+import { OrderMarket } from 'src/models/orderMarket';
+import { mapToOrderMarketDto, OrderMarketDto } from '../dto/orderMarket.dto';
 
 
 @Injectable()
@@ -119,12 +121,14 @@ export class OrderService {
   }
 
 
-  async getOrderMarkets(marketIds: string[]) {
-    const  MARKET_IDS= marketIds?.join(",");
+  async getOrderMarkets(marketIds: string[]) :Promise<OrderMarketDto[]> {
+    const MARKET_IDS = marketIds?.join(",");
     const url = `${process.env.API_SERVER_URL}/v1/api/get_market`;
     try {
-      const userMarketResponse = await axios.post(url, { MARKET_IDS });
-      return (userMarketResponse?.data?.result || []);
+      const marketResponse = await axios.post(url, { MARKET_IDS });
+      if (marketResponse?.data.status != 'ok') return [];
+      const orderMarkets = marketResponse?.data?.result as OrderMarket[]
+      return mapToOrderMarketDto(orderMarkets);
     } catch (error) {
       this.logger.error(`Error get   order's   market from api service url: ${url}, ${error.message}`, SbOrderService.name);
     }
