@@ -61,13 +61,14 @@ export class OrderService {
       // Construct the URL for fetching Betfair orders
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
       const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
-
       const [bfOrdersResponse, sbOrders] = await Promise.all([
         this.axiosInstance.get(url, { params }).then(res => res.data ?? []).catch(() => []),
+
         this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id, eventIds,
           marketIds,
           eventTypeIds).catch(() => [])
       ]);
+
       const bfOrders = Array.isArray(bfOrdersResponse?.data) ? bfOrdersResponse.data : [];
       return [...bfOrders, ...sbOrders]?.sort(
         (a, b) => Number(b?.customerOrderRef) - Number(a?.customerOrderRef)
@@ -115,6 +116,17 @@ export class OrderService {
       return []
     }
 
+  }
+
+
+  async getOrderMarkets(MARKET_IDS: string[]) {
+    const url = `${process.env.API_SERVER_URL}/v1/api/get_market`;
+    try {
+      const userMarketResponse = await axios.post(url, { MARKET_IDS });
+      return (userMarketResponse?.data?.result || []);
+    } catch (error) {
+      this.logger.error(`Error get   order's   market from api service url: ${url}, ${error.message}`, SbOrderService.name);
+    }
   }
 
 

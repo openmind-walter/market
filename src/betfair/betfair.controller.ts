@@ -1,10 +1,12 @@
 import {
+  Body,
   Controller,
   DefaultValuePipe,
   Get,
   NotFoundException,
   Param,
   ParseIntPipe,
+  Post,
   Query,
   Req,
   UsePipes,
@@ -284,6 +286,24 @@ export class BetfairController {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
     }
   }
+
+
+  @Post('markets')
+  async getOrderMarkets(@Body() body: { marketIds: string[] }) {
+    try {
+      const idArray = body.marketIds && Array.isArray(body.marketIds) ? body.marketIds : [];
+      if (idArray.length === 0) {
+        throw new NotFoundException('No valid IDs provided');
+      }
+      const items = await this.orderService.getOrderMarkets(idArray)
+      return new ApiResponseDto(ApiMessage.SUCCESS, items);
+    } catch (err) {
+      return err.status == 404
+        ? new ApiResponseDto(ApiMessage.FAILURE, err.message)
+        : new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
 
 
 }
