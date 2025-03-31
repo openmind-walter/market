@@ -119,7 +119,8 @@ export class OrderService {
   }
 
 
-  async getOrderMarkets(MARKET_IDS: string[]) {
+  async getOrderMarkets(marketIds: string[]) {
+    const  MARKET_IDS= marketIds?.join(",");
     const url = `${process.env.API_SERVER_URL}/v1/api/get_market`;
     try {
       const userMarketResponse = await axios.post(url, { MARKET_IDS });
