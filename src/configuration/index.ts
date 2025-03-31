@@ -10,8 +10,10 @@ export default {
   redis: {
     client: {
       clientdragonfly: 'dragonflyClient',
-      clientFrontEnd: process.env.REDIS_FE_URL+"_redis_FE"
+      clientFrontEnd: process.env.REDIS_FE_URL + "_redis_FE"
     }
   },
-    sbHashKey: 'sb_hash_set'
+  sbHashKey: 'sb_hash_set',
+  sb_service_id: 'SB001',
+  bf_bm_service_id: 'BF001',
 }
