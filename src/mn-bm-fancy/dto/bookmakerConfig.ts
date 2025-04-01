@@ -1,6 +1,5 @@
 
-
-export interface BookmakerConfigDto {
+export class BookmakerConfigDto {
   marketId: string;
   internalMarketId: string;
   startTime: string;
@@ -8,24 +7,18 @@ export interface BookmakerConfigDto {
   eventName: string;
   eventTypeId: string;
   eventTypeName: string;
-  sourceApi: PreferredSourceAPI;
   whiteLabelId: number;
   sourceConfigs: {
-    all: Config;
+    all: Omit<Config, 'enabled'>;
     BF: Config;
     SB: Config;
   };
 
-}
 
-enum PreferredSourceAPI {
-  BF = 'BF',
-  SB = 'SB',
 }
-
-export interface Config {
-  minBetSize: number;
-  maxBetSize: number;
-  minVoume: number;
-  maxVolume: number;
+export class Config {
+  enabled: boolean = true;
+  minBetSize: number = 100;
+  maxBetSize: number = 3000;
+  minVoume: number = 100;
 }
