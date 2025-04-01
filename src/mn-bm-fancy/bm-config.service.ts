@@ -29,13 +29,13 @@ export class BmCofigService {
         eventTypeId: number,
         whiteLabelId
     ): Promise<BookmakerConfigDto[]> {
+        const url = `${this.configService.get(BASE_URL)}/bm-conifg/${eventTypeId}/${whiteLabelId}`;
         try {
-            const url = `${this.configService.get(BASE_URL)}/bm-conifg/${eventTypeId}/${whiteLabelId}`;
             const response = await this.axiosInstance.get(url);
             return response.data?.data;
         } catch (error) {
             this.loggerService.error(
-                `Error fetching bookmaker config for , whiteLabelId ${whiteLabelId}: ${error.message}`,
+                `Error fetching bookmaker config for  whiteLabelId:  ${whiteLabelId}, url: ${url}  ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
                 BmCofigService.name,
             );
             return [];
@@ -43,14 +43,13 @@ export class BmCofigService {
     }
 
     async getBmConfigOfWL(whiteLabelId): Promise<BookmakerConfigDto[]> {
+        const url = `${this.configService.get(BASE_URL)}/bm-conifg/${whiteLabelId}`;
         try {
-
-            const url = `${this.configService.get(BASE_URL)}/bm-conifg/${whiteLabelId}`;
             const response = await this.axiosInstance.get(url);
             return response.data?.data;
         } catch (error) {
             this.loggerService.error(
-                `Error fetching bookmaker config for , whiteLabelId ${whiteLabelId}: ${error.message}`,
+                `Error fetching bookmaker config for , whiteLabelId: ${whiteLabelId}  url: ${url} ${error.message}  ${process.env?.MN_BM_FANCY_SERVER_URL}`,
                 BmCofigService.name,
             );
             return [];
