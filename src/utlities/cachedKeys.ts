@@ -25,4 +25,8 @@ export class CachedKeys {
   static getFancyStoreHashField(eventId, wl, serviceId, providerId) {
     return `sb_fancy_store_${eventId}_${wl}-${serviceId}_${providerId}`;
   }
+
+  static getLiveMatchEventHashField(provider,eventId) {
+    return `live_match_${provider}_${eventId}`;
+  }
 }

@@ -6,13 +6,14 @@ import { LoggerService } from './common';
 import { AuthMiddleware } from './common/forward.middleware';
 import { SbModule } from './sb/sb.module';
 import { MnBmFancyModule } from './mn-bm-fancy/mn-bm-fancy.module';
+import { LiveMatchModule } from './live-match/live-match.module';
 
 
 
 
 @Module({
   providers: [LoggerService],
-  imports: [ConfigModule.forRoot({ isGlobal: true }), BetfairModule, SbModule, MnBmFancyModule],
+  imports: [ConfigModule.forRoot({ isGlobal: true }), BetfairModule, SbModule, MnBmFancyModule, LiveMatchModule],
   controllers: [AppController]
 })
 export class AppModule {
