@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query, Req, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiExtraModels, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { FancyService } from './fancy.service';
 import { BookMakerService } from './bookmaker.service';
@@ -14,7 +14,7 @@ export class SbController {
 
     constructor(private fancyService: FancyService, private bookMakerService: BookMakerService) { }
 
-    @ApiQuery({
+    @ApiParam({
         name: 'sb_type',
         description: 'The type of sportsbook. Allowed values are "bookmaker" or "fancy".',
         required: true,
