@@ -17,6 +17,7 @@ import { SbModule } from 'src/sb/sb.module';
     LoggerService,
     OrderService
   ],
-  controllers: [BetfairController,NavigationController,],
+  controllers: [BetfairController, NavigationController,],
+  exports: [MarketCatalogService]
 })
-export class BetfairModule {}
+export class BetfairModule { }

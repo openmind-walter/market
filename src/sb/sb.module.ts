@@ -5,11 +5,12 @@ import { LoggerService } from 'src/common/logger.service';
 import { BookMakerService } from './bookmaker.service';
 import { SbController } from './sb.controller';
 import { SbOrderService } from './sb.order.service';
+import { MarketCatalogService } from 'src/betfair/services/market-catalog.service';
 
 
 @Module({
     imports: [RedisModule],
-    providers: [LoggerService, FancyService, BookMakerService, SbOrderService],
+    providers: [LoggerService, FancyService, BookMakerService, SbOrderService,MarketCatalogService],
     controllers: [SbController],
     exports: [SbOrderService]
 })
