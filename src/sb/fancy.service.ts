@@ -18,7 +18,7 @@ export class FancyService {
             const cricketMarkets = await this.marketCatalogService.getMatchOddsMarketByEventType(4, 100);
             if (!cricketMarkets || cricketMarkets?.length == 0) return [];
 
-            const cricketEvents = cricketMarkets?.map(market => {
+            return cricketMarkets?.map(market => {
                 return {
                     id: market?.event.id,
                     name: market?.event.name,
@@ -31,23 +31,6 @@ export class FancyService {
                     venue: market?.event.venue
                 }
             }) as MarketEvent[];
-
-            const pipeline = this.redisMutiService.pipeline(configuration.redis.client.clientdragonfly);
-            const eventFieldMap = new Map<string, string>();
-
-            if (sb_type == 'fancy') {
-                for (const event of cricketEvents) {
-                    const field = CachedKeys.getFancyHashField(event.id, 0, SERVICE_ID, '1');
-                    eventFieldMap.set(event.id, field);
-                    pipeline.hexists(sbHashKey, field);
-                }
-            }
-
-            const results = await this.redisMutiService.executePipeline(pipeline);
-
-            const activeEvents = cricketEvents.filter((_, index) => results[index]);
-
-            return activeEvents;
 
         } catch (error) {
             this.logger.error(`Get active SB events failed (${sb_type}): ${error.message}`, FancyService.name);

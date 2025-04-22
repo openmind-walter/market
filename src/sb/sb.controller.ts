@@ -38,10 +38,10 @@ export class SbController {
 
 
     @Get('bm-fancy/event/:event_id')
-    async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }) {
+    async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }, @Query('wl') wl?: string) {
         try {
             const userSession = req?.user;
-            const fancy = await this.fancyService.getFancyEvent(event_id, userSession?.session_domain_id);
+            const fancy = await this.fancyService.getFancyEvent(event_id,  wl ?? userSession?.session_domain_id);
             const bookmaker = await this.bookMakerService.getBookMakerEvent(event_id, userSession?.session_domain_id, true);
             const data = { bookmaker, fancy }
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
