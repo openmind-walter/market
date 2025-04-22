@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common';
 import * as http from 'http';
 import axios, { AxiosInstance } from 'axios';
-import { MarketEvent } from 'src/models';
+import { MarketCatalogue, MarketEvent } from 'src/models';
 
 @Injectable()
 export class MarketCatalogService {
@@ -137,7 +137,7 @@ export class MarketCatalogService {
       const params = { maxResults, locale };
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/match-odds-markets/${eventTypeId}`
       const response = await this.axiosInstance.get(url, { params });
-      return response.data?.data;
+      return response.data?.data  as MarketCatalogue[];
     }
     catch (error) {
       this.logger.error(`get MatchOddsMarket By Event Type: ${error}`, MarketCatalogService.name);

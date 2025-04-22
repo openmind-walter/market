@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { MarketCatalogService } from 'src/betfair/services/market-catalog.service';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
+import { MarketEvent } from 'src/models';
 import { FancyMarket } from 'src/models/fancy.market';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
@@ -14,8 +15,22 @@ export class FancyService {
         private marketCatalogService: MarketCatalogService) { }
     async getActiveEvents(sb_type: 'bookmaker' | 'fancy') {
         try {
-            const cricketEvents = await this.marketCatalogService.getEventsByEventType(4);
-            if (!cricketEvents || cricketEvents.length === 0) return [];
+            const cricketMarkets = await this.marketCatalogService.getMatchOddsMarketByEventType(4, 100);
+            if (!cricketMarkets || cricketMarkets?.length == 0) return [];
+
+            const cricketEvents = cricketMarkets?.map(market => {
+                return {
+                    id: market?.event.id,
+                    name: market?.event.name,
+                    openDate: market?.marketStartTime,
+                    competitionName: market?.competition?.name,
+                    marketId: market?.marketId,
+                    runner: market?.runners,
+                    countryCode: market?.event?.countryCode,
+                    timezone: market.event?.timezone,
+                    venue: market?.event.venue
+                }
+            }) as MarketEvent[];
 
             const pipeline = this.redisMutiService.pipeline(configuration.redis.client.clientdragonfly);
             const eventFieldMap = new Map<string, string>();
