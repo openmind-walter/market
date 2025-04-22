@@ -1,5 +1,5 @@
 import { Controller, Get, Param, Query, Req, UsePipes, ValidationPipe } from '@nestjs/common';
-import { ApiExtraModels, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiExtraModels, ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { FancyService } from './fancy.service';
 import { BookMakerService } from './bookmaker.service';
@@ -14,13 +14,23 @@ export class SbController {
 
     constructor(private fancyService: FancyService, private bookMakerService: BookMakerService) { }
 
-    @Get('events')
-    async getEvents() {
+    @ApiParam({
+        name: 'sb_type',
+        description: 'The type of sportsbook. Allowed values are "bookmaker" or "fancy".',
+        required: true,
+        example: 'bookmaker',
+        schema: {
+            type: 'string',
+            enum: ['bookmaker', 'fancy'],
+        },
+    })
+    @Get('active-events/:sb_type')
+    async getEvents(@Param('sb_type') sb_type: 'bookmaker' | 'fancy') {
         try {
-            const data = await this.fancyService.getEvents();
+            const data = await this.fancyService.getActiveEvents(sb_type);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
-            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
+            return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
         }
     }
 
@@ -28,7 +38,7 @@ export class SbController {
 
 
     @Get('bm-fancy/event/:event_id')
-    async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
+    async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }) {
         try {
             const userSession = req?.user;
             const fancy = await this.fancyService.getFancyEvent(event_id, userSession?.session_domain_id);
@@ -43,10 +53,10 @@ export class SbController {
 
 
     @Get('fancy/event/:event_id')
-    async getFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
+    async getFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }, @Query('wl') wl?: string) {
         try {
             const userSession = req?.user;
-            const data = await this.fancyService.getFancyEvent(event_id, userSession?.session_domain_id);
+            const data = await this.fancyService.getFancyEvent(event_id, wl ?? userSession?.session_domain_id);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong')
@@ -54,10 +64,10 @@ export class SbController {
     }
 
     @Get('bm/event/:event_id')
-    async getBookMakerEvent(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession },) {
+    async getBookMakerEvent(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }, @Query('wl') wl?: string) {
         try {
             const userSession = req?.user;
-            const data = await this.bookMakerService.getBookMakerEvent(event_id, userSession?.session_domain_id);
+            const data = await this.bookMakerService.getBookMakerEvent(event_id, wl ?? userSession?.session_domain_id);
             return new ApiResponseDto(ApiMessage.SUCCESS, data ?? []);
         } catch (err) {
             console.error(err)

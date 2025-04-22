@@ -2,9 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common';
 import * as http from 'http';
-
-
 import axios, { AxiosInstance } from 'axios';
+import { MarketEvent } from 'src/models';
 
 @Injectable()
 export class MarketCatalogService {
@@ -61,11 +60,11 @@ export class MarketCatalogService {
   }
 
 
-  async getEventsByEventType(eventTypeId: string) {
+  async getEventsByEventType(eventTypeId): Promise<MarketEvent[]> {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/event-type-events/${eventTypeId}`
       const response = await this.axiosInstance.get(url);
-      return response.data?.data;
+      return response.data?.data as MarketEvent[];
     } catch (error) {
       this.logger.error(
         `get Market By Event Type : ${error}`,
@@ -76,10 +75,10 @@ export class MarketCatalogService {
 
   }
 
-  async getInPlayMarkets(eventTypeIds, locale?: string, maxResults=100) {
+  async getInPlayMarkets(eventTypeIds, locale?: string, maxResults = 100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/in-play-markets`
-      const params = { eventTypeIds, locale,maxResults }
+      const params = { eventTypeIds, locale, maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
     } catch (error) {
@@ -145,10 +144,10 @@ export class MarketCatalogService {
     }
 
   }
-  async getTodayMarkets(eventTypeIds, locale?: string,maxResults=100) {
+  async getTodayMarkets(eventTypeIds, locale?: string, maxResults = 100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/today-markets`
-      const params = { eventTypeIds, locale,maxResults }
+      const params = { eventTypeIds, locale, maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
@@ -162,10 +161,10 @@ export class MarketCatalogService {
 
 
 
-  async getTomorrowMarkets(eventTypeIds, locale?: string,maxResults=100) {
+  async getTomorrowMarkets(eventTypeIds, locale?: string, maxResults = 100) {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/tomorrow-markets`
-      const params = { eventTypeIds, locale,maxResults }
+      const params = { eventTypeIds, locale, maxResults }
       const response = await this.axiosInstance.get(url, { params });
       return response.data?.data;
 
@@ -199,4 +198,6 @@ export class MarketCatalogService {
       this.logger.error(`get currency rate: ${error}`, MarketCatalogService.name);
     }
   }
+
+
 }

@@ -48,20 +48,38 @@ export class RedisMultiService implements OnModuleDestroy {
   }
 
 
-    async hGetStartWith(client: string, key: string, fieldPrefix: string): Promise<any[]> {
-      const redis = this.getClient(client);
-      if (redis) {
-        const fields = await redis.hkeys(key);
-        const matchingFields = fields.filter(field => field.startsWith(fieldPrefix));
-        const result=[];
-        for (const field of matchingFields) {
-           const value= await redis.hget(key, field);
-           if(value) result.push( JSON.parse(value));
-        }
-        return result;
+  async hGetStartWith(client: string, key: string, fieldPrefix: string): Promise<any[]> {
+    const redis = this.getClient(client);
+    if (redis) {
+      const fields = await redis.hkeys(key);
+      const matchingFields = fields.filter(field => field.startsWith(fieldPrefix));
+      const result = [];
+      for (const field of matchingFields) {
+        const value = await redis.hget(key, field);
+        if (value) result.push(JSON.parse(value));
       }
-      return null;
+      return result;
     }
+    return null;
+  }
+
+
+  pipeline(clientName: string) {
+    const client = this.getClient(clientName);
+    if (!client) throw new Error(`Cache client ${clientName} not found`);
+    return client.pipeline();
+  }
+
+  async executePipeline(pipeline) {
+    try {
+      const results = await pipeline.exec();
+      return results;
+    } catch (err) {
+      console.error('Error executing pipeline:', err);
+    }
+  }
+
+
   private getClient(clientName: string): Redis {
     return this.clients[clientName];
   }
@@ -71,5 +89,4 @@ export class RedisMultiService implements OnModuleDestroy {
       await client.quit();
     }
   }
-
 }

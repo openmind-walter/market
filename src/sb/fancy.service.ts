@@ -1,6 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import axios from 'axios';
+import { MarketCatalogService } from 'src/betfair/services/market-catalog.service';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
 import { FancyMarket } from 'src/models/fancy.market';
@@ -11,17 +10,36 @@ const { sbHashKey } = configuration;
 const SERVICE_ID = 'SB001'
 @Injectable()
 export class FancyService {
-    constructor(private configService: ConfigService, private redisMutiService: RedisMultiService, private logger: LoggerService) { }
-    async getEvents() {
+    constructor(private redisMutiService: RedisMultiService, private logger: LoggerService,
+        private marketCatalogService: MarketCatalogService) { }
+    async getActiveEvents(sb_type: 'bookmaker' | 'fancy') {
         try {
-            return (await axios.get(`${this.configService.get('SB_REST_SERVER_URL')}/sb/events`))?.data?.data;
+            const cricketEvents = await this.marketCatalogService.getEventsByEventType(4);
+            if (!cricketEvents || cricketEvents.length === 0) return [];
 
-        }
-        catch (error) {
-            this.logger.error(`Get fancy events: ${error.message}`, FancyService.name);
+            const pipeline = this.redisMutiService.pipeline(configuration.redis.client.clientdragonfly);
+            const eventFieldMap = new Map<string, string>();
 
+            if (sb_type == 'fancy') {
+                for (const event of cricketEvents) {
+                    const field = CachedKeys.getFancyHashField(event.id, 0, SERVICE_ID, '1');
+                    eventFieldMap.set(event.id, field);
+                    pipeline.hexists(sbHashKey, field);
+                }
+            }
+
+            const results = await this.redisMutiService.executePipeline(pipeline);
+
+            const activeEvents = cricketEvents.filter((_, index) => results[index]);
+
+            return activeEvents;
+
+        } catch (error) {
+            this.logger.error(`Get active SB events failed (${sb_type}): ${error.message}`, FancyService.name);
+            return [];
         }
     }
+
     async getFancyEvent(eventId: string, wl, cached?: boolean) {
         try {
             if (!wl) {
@@ -30,7 +48,7 @@ export class FancyService {
             }
             const field = cached ? CachedKeys.getFancyStoreHashField(eventId, wl, SERVICE_ID, '1') : CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
             const cachedFancyData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
-            if (!cachedFancyData)  return [];
+            if (!cachedFancyData) return [];
             let parsedData: FancyMarket = JSON.parse(cachedFancyData);
             // Ensure we always return an array of FancyMarket
             return Array.isArray(parsedData) ? parsedData : [parsedData];
