@@ -80,10 +80,13 @@ export class BookMakerService {
   }
 
 
-  sortBookmakers(booKmakers: BookmakerMarket[]) {
-    return booKmakers
-      .filter(bm => bm?.type == "MATCH_ODDS")
-      .sort((a, b) => (a.type === "MATCH_ODDS" ? -1 : 1));
+ private  sortBookmakers(bookmakers: BookmakerMarket[]) {
+    return bookmakers.sort((a, b) => {
+      if (a.type === "MATCH_ODDS" && b.type !== "MATCH_ODDS") return -1;
+      if (a.type !== "MATCH_ODDS" && b.type === "MATCH_ODDS") return 1;
+      return 0;
+    });
   }
+
 
 }
