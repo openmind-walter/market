@@ -41,7 +41,11 @@ export class BookMakerService {
 
   private processBookmakerData(bookmakerData: BookmakerMarket[], filterOutClosedMarket: boolean): BookmakerMarket[] {
     if (!bookmakerData?.length) return [];
-    const processedMarkets = this.processSettledRunnersBMMarket(bookmakerData);
+
+    const enabledBookmakers = this.sortBookmakers(bookmakerData);
+    if (!enabledBookmakers.length) return [];
+
+    const processedMarkets = this.processSettledRunnersBMMarket(enabledBookmakers);
     return filterOutClosedMarket
       ? processedMarkets.filter(bookmaker => bookmaker.status !== BookmakerStaus.CLOSED)
       : processedMarkets;
@@ -75,5 +79,11 @@ export class BookMakerService {
     }
   }
 
+
+  sortBookmakers(booKmakers: BookmakerMarket[]) {
+    return booKmakers
+      .filter(bm => bm?.type == "MATCH_ODDS")
+      .sort((a, b) => (a.type === "MATCH_ODDS" ? -1 : 1));
+  }
 
 }
