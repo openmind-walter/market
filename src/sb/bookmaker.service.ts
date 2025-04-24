@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
-import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus } from 'src/models/bookmaker';
+import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus, BookmakerType } from 'src/models/bookmaker';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 
@@ -80,11 +80,20 @@ export class BookMakerService {
   }
 
 
- private  sortBookmakers(bookmakers: BookmakerMarket[]) {
+  private sortBookmakers(bookmakers: BookmakerMarket[]) {
+    const order = [
+      BookmakerType.MATCH_ODDS,
+      BookmakerType.TO_WIN_THE_TOSS,
+      BookmakerType.MINI_BOOKMAKER,
+      BookmakerType.EXTRA_BOOKMAKER
+    ];
+
     return bookmakers.sort((a, b) => {
-      if (a.type === "MATCH_ODDS" && b.type !== "MATCH_ODDS") return -1;
-      if (a.type !== "MATCH_ODDS" && b.type === "MATCH_ODDS") return 1;
-      return 0;
+      const indexA = order.indexOf(a.type);
+      const indexB = order.indexOf(b.type);
+      const adjustedIndexA = indexA == -1 ? order.length : indexA;
+      const adjustedIndexB = indexB == -1 ? order.length : indexB;
+      return adjustedIndexA - adjustedIndexB;
     });
   }
 
