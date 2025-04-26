@@ -26,8 +26,8 @@ export class BookMakerService {
         this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>
       ]);
 
-      const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket);
-      const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket);
+      const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket, wl);
+      const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket, wl);
 
       return [...sbBM, ...sbBF];
     } catch (error) {
@@ -38,17 +38,24 @@ export class BookMakerService {
     }
   }
 
-
-  private processBookmakerData(bookmakerData: BookmakerMarket[], filterOutClosedMarket: boolean): BookmakerMarket[] {
+  private processBookmakerData(bookmakerData: BookmakerMarket[]
+    , filterOutClosedMarket: boolean, whiteLabelId: number): BookmakerMarket[] {
     if (!bookmakerData?.length) return [];
 
-    const enabledBookmakers = this.sortBookmakers(bookmakerData);
-    if (!enabledBookmakers.length) return [];
+    let filteredMarkets = bookmakerData;
 
-    const processedMarkets = this.processSettledRunnersBMMarket(enabledBookmakers);
-    return filterOutClosedMarket
-      ? processedMarkets.filter(bookmaker => bookmaker.status !== BookmakerStaus.CLOSED)
-      : processedMarkets;
+    if (whiteLabelId != 0)
+      filteredMarkets = filteredMarkets.filter(market => market?.isVeiled != 1);
+
+    if (!filteredMarkets.length) return [];
+    const sortedMarkets = this.sortBookmakers(filteredMarkets);
+    const processedMarkets = this.processSettledRunnersBMMarket(sortedMarkets);
+
+    if (filterOutClosedMarket) {
+      return processedMarkets.filter(market => market.status !== BookmakerStaus.CLOSED);
+    }
+
+    return processedMarkets;
   }
 
 

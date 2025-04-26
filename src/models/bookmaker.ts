@@ -45,8 +45,10 @@ export class BookmakerMarket {
     isOtherRateActive: number;
     eventType?: EventType;
     competition?: Competition;
-    runners: BookmakerRunner[];
     topic?: string;
+    isVeiled?: number;
+    runners: BookmakerRunner[];
+
 }
 
 
