@@ -75,7 +75,7 @@ export class SB_USER_PlaceBetDto {
             serviceId: bet.SERVICE_ID,
             providerId: bet.PROVIDER_ID,
             placedDate: bet?.PLACED_ON,
-            matchedDate: bet.PLACED_ON,
+            matchedDate:bet?.MATCHED_ON ?? bet?.PLACED_ON,
             status: "EXECUTION_COMPLETE"
 
         });
