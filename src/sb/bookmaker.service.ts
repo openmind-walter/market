@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
-import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus } from 'src/models/bookmaker';
+import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus, BookmakerType } from 'src/models/bookmaker';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 
@@ -15,42 +15,49 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-    async getBookMakerEvent(eventId: string, wl, filterOutClosedMarket = false) {
-      try {
-          const client = configuration.redis.client.clientdragonfly;
-          const sbField = CachedKeys.getBookMakerHashField(eventId, wl, sb_service_id, '');
-          const bfField = CachedKeys.getBookMakerHashField(eventId, wl, bf_bm_service_id, '');
-  
-          const [cachedSB, cachedBF] = await Promise.all([
-              this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
-              this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>
-          ]);
-  
-          const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket);
-          const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket);
-  
-          return [...sbBM, ...sbBF];
-      } catch (error) {
-          this.logger.error(
-              `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
-              BookMakerService.name
-          );
-      }
+  async getBookMakerEvent(eventId: string, wl, filterOutClosedMarket = false) {
+    try {
+      const client = configuration.redis.client.clientdragonfly;
+      const sbField = CachedKeys.getBookMakerHashField(eventId, wl, sb_service_id, '');
+      const bfField = CachedKeys.getBookMakerHashField(eventId, wl, bf_bm_service_id, '');
+
+      const [cachedSB, cachedBF] = await Promise.all([
+        this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
+        this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>
+      ]);
+
+      const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket, wl);
+      const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket, wl);
+
+      return [...sbBM, ...sbBF];
+    } catch (error) {
+      this.logger.error(
+        `Error fetching bookmaker event for eventId: ${eventId} - ${error.message}`,
+        BookMakerService.name
+      );
+    }
   }
-  
- 
-  private processBookmakerData(bookmakerData: BookmakerMarket[], filterOutClosedMarket: boolean): BookmakerMarket[] {
-      if (!bookmakerData?.length) return [];
-  
-      const enabledBookmakers = this.getEnabledBookmakers(bookmakerData);
-      if (!enabledBookmakers.length) return [];
-  
-      const processedMarkets = this.processSettledRunnersBMMarket(enabledBookmakers);
-      return filterOutClosedMarket 
-          ? processedMarkets.filter(bookmaker => bookmaker.status !== BookmakerStaus.CLOSED)
-          : processedMarkets;
+
+  private processBookmakerData(bookmakerData: BookmakerMarket[]
+    , filterOutClosedMarket: boolean, whiteLabelId: number): BookmakerMarket[] {
+    if (!bookmakerData?.length) return [];
+
+    let filteredMarkets = bookmakerData;
+
+    if (whiteLabelId != 0)
+      filteredMarkets = filteredMarkets.filter(market => market?.isVeiled != 1);
+
+    if (!filteredMarkets.length) return [];
+    const sortedMarkets = this.sortBookmakers(filteredMarkets);
+    const processedMarkets = this.processSettledRunnersBMMarket(sortedMarkets);
+
+    if (filterOutClosedMarket) {
+      return processedMarkets.filter(market => market.status !== BookmakerStaus.CLOSED);
+    }
+
+    return processedMarkets;
   }
-  
+
 
 
 
@@ -80,9 +87,22 @@ export class BookMakerService {
   }
 
 
-  getEnabledBookmakers(booKmakers: BookmakerMarket[]) {
-    return booKmakers.filter(bm => bm?.type == "MATCH_ODDS")
+  private sortBookmakers(bookmakers: BookmakerMarket[]) {
+    const order = [
+      BookmakerType.MATCH_ODDS,
+      BookmakerType.TO_WIN_THE_TOSS,
+      BookmakerType.MINI_BOOKMAKER,
+      BookmakerType.EXTRA_BOOKMAKER
+    ];
 
+    return bookmakers.sort((a, b) => {
+      const indexA = order.indexOf(a.type);
+      const indexB = order.indexOf(b.type);
+      const adjustedIndexA = indexA == -1 ? order.length : indexA;
+      const adjustedIndexB = indexB == -1 ? order.length : indexB;
+      return adjustedIndexA - adjustedIndexB;
+    });
   }
+
 
 }

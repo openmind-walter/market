@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { MarketCatalogService } from 'src/betfair/services/market-catalog.service';
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
+import { MarketEvent } from 'src/models';
 import { FancyMarket } from 'src/models/fancy.market';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
@@ -14,25 +15,22 @@ export class FancyService {
         private marketCatalogService: MarketCatalogService) { }
     async getActiveEvents(sb_type: 'bookmaker' | 'fancy') {
         try {
-            const cricketEvents = await this.marketCatalogService.getEventsByEventType(4);
-            if (!cricketEvents || cricketEvents.length === 0) return [];
+            const cricketMarkets = await this.marketCatalogService.getMatchOddsMarketByEventType(4, 100);
+            if (!cricketMarkets || cricketMarkets?.length == 0) return [];
 
-            const pipeline = this.redisMutiService.pipeline(configuration.redis.client.clientdragonfly);
-            const eventFieldMap = new Map<string, string>();
-
-            if (sb_type == 'fancy') {
-                for (const event of cricketEvents) {
-                    const field = CachedKeys.getFancyHashField(event.id, 0, SERVICE_ID, '1');
-                    eventFieldMap.set(event.id, field);
-                    pipeline.hexists(sbHashKey, field);
+            return cricketMarkets?.map(market => {
+                return {
+                    id: market?.event.id,
+                    name: market?.event.name,
+                    openDate: market?.marketStartTime,
+                    competitionName: market?.competition?.name,
+                    marketId: market?.marketId,
+                    runner: market?.runners,
+                    countryCode: market?.event?.countryCode,
+                    timezone: market.event?.timezone,
+                    venue: market?.event.venue
                 }
-            }
-
-            const results = await this.redisMutiService.executePipeline(pipeline);
-
-            const activeEvents = cricketEvents.filter((_, index) => results[index]);
-
-            return activeEvents;
+            }) as MarketEvent[];
 
         } catch (error) {
             this.logger.error(`Get active SB events failed (${sb_type}): ${error.message}`, FancyService.name);

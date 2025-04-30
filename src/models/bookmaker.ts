@@ -45,14 +45,17 @@ export class BookmakerMarket {
     isOtherRateActive: number;
     eventType?: EventType;
     competition?: Competition;
-    runners: BookmakerRunner[];
     topic?: string;
+    isVeiled?: number;
+    runners: BookmakerRunner[];
+
 }
 
 
 export enum BookmakerType {
     MATCH_ODDS = 'MATCH_ODDS',
     TO_WIN_THE_TOSS = 'TO_WIN_THE_TOSS',
+    MINI_BOOKMAKER = 'MINI_BOOKMAKER',
     EXTRA_BOOKMAKER = 'EXTRA_BOOKMAKER'
 }
 
