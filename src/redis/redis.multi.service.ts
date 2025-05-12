@@ -5,6 +5,8 @@ import configuration from 'src/configuration';
 @Injectable()
 export class RedisMultiService implements OnModuleDestroy {
   private clients: { [name: string]: Redis } = {};
+  private readonly pendingHGetRequests = new Map<string, Promise<string | null>>();
+  private readonly pendingHGetStartWithRequests = new Map<string, Promise<any[]>>();
   constructor() {
     // this.initializeClient(configuration.redis.client.clientFrontEndSub, process.env.REDIS_FE_URL);
     this.initializeClient(configuration.redis.client.clientFrontEnd, process.env.REDIS_FE_URL);
@@ -39,29 +41,70 @@ export class RedisMultiService implements OnModuleDestroy {
   }
 
 
-  async hGet(client: string, key: string, field: string) {
-    const redis = this.getClient(client);
-    if (redis) {
-      return await redis.hget(key, field);
+
+  async hGet(client: string, key: string, field: string): Promise<string | null> {
+    const cacheKey = `${client}::${key}::${field}`;
+
+    // Reuse ongoing request if exists
+    if (this.pendingHGetRequests.has(cacheKey)) {
+      return this.pendingHGetRequests.get(cacheKey);
     }
-    return null;
+
+    const requestPromise = (async () => {
+      const redis = this.getClient(client);
+      if (!redis) return null;
+
+      try {
+        return await redis.hget(key, field);
+      } catch (error) {
+        console.error(`Error in hGet for ${cacheKey}:`, error);
+        this.pendingHGetRequests.delete(cacheKey);
+      } finally {
+        this.pendingHGetRequests.delete(cacheKey);
+      }
+    })();
+
+    this.pendingHGetRequests.set(cacheKey, requestPromise);
+    return requestPromise;
   }
+
+
+
 
 
   async hGetStartWith(client: string, key: string, fieldPrefix: string): Promise<any[]> {
-    const redis = this.getClient(client);
-    if (redis) {
-      const fields = await redis.hkeys(key);
-      const matchingFields = fields.filter(field => field.startsWith(fieldPrefix));
-      const result = [];
-      for (const field of matchingFields) {
-        const value = await redis.hget(key, field);
-        if (value) result.push(JSON.parse(value));
-      }
-      return result;
+    const cacheKey = `${client}::${key}::${fieldPrefix}`;
+    // Check if a request for this cache key is already pending
+    if (this.pendingHGetStartWithRequests.has(cacheKey)) {
+      return this.pendingHGetStartWithRequests.get(cacheKey);
     }
-    return null;
+    const requestPromise = (async () => {
+      const redis = this.getClient(client);
+      if (!redis) return null;
+
+      try {
+        const fields = await redis.hkeys(key);
+        const matchingFields = fields.filter(field => field.startsWith(fieldPrefix));
+
+        const result: any[] = [];
+        for (const field of matchingFields) {
+          const value = await redis.hget(key, field);
+          if (value) result.push(JSON.parse(value));
+        }
+
+        return result;
+      } catch (error) {
+        console.error(`Error in hGetStartWith for ${cacheKey}:`, error);
+        this.pendingHGetStartWithRequests.delete(cacheKey);
+      } finally {
+        this.pendingHGetStartWithRequests.delete(cacheKey);
+      }
+    })();
+
+    this.pendingHGetStartWithRequests.set(cacheKey, requestPromise);
+    return requestPromise;
   }
+
 
 
   pipeline(clientName: string) {
