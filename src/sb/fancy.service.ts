@@ -61,7 +61,7 @@ export class FancyService {
     async getMarket(eventId: string, providerId, wl) {
         try {
             const fancyMarkets = await this.getFancyEvent(eventId, wl, true);
-            return fancyMarkets?.find(bm => bm.providerId == providerId);
+            return fancyMarkets?.find(fancy => fancy.providerId == providerId);
         }
         catch (error) {
             this.logger.error(`Error fetching bookmaker  maket : ${eventId},  session domain id (wl): ${wl}: ${error.message}`, FancyService.name);
