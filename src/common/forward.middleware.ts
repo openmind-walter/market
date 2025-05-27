@@ -36,21 +36,21 @@ export class AuthMiddleware implements NestMiddleware {
         return res.status(HttpStatus.INTERNAL_SERVER_ERROR).end();
       }
 
-      const startValidate = Date.now();
+     // const startValidate = Date.now();
       const response = await axios.post(
         `${process.env.AUTH_REDIS_SERVICE_URL}/validate`,
         {},
         { headers: req.headers }
       );
-      const endValidate = Date.now();
-      console.log(`[AuthMiddleware] Validate API call took ${endValidate - startValidate} ms`);
+     // const endValidate = Date.now();
+      //console.log(`[AuthMiddleware] Validate API call took ${endValidate - startValidate} ms`);
 
       if (response) {
         req.user = response.data as UserSession;
         req.userIP = clientIp;
         // console.log('Authenticated user:', req?.user && JSON.stringify(req.user));
-        const endTotal = Date.now();
-        console.log(`[AuthMiddleware] Total middleware time: ${endTotal - startTotal} ms`);
+        //const endTotal = Date.now();
+        //console.log(`[AuthMiddleware] Total middleware time: ${endTotal - startTotal} ms`);
         return next();
       } else {
         this.handleUnauthorized(res, req);
