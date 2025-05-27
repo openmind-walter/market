@@ -16,6 +16,8 @@ export class AuthMiddleware implements NestMiddleware {
     });
   }
   async use(req: Request & { user?: UserSession; userIP?: string | string[] }, res: Response, next: NextFunction) {
+
+    console.log("==================================================================================");
   const startTotal = Date.now();
 
   // Log the incoming request URL
@@ -53,7 +55,9 @@ export class AuthMiddleware implements NestMiddleware {
       req.userIP = clientIp;
 
       const endTotal = Date.now();
-      console.log(`[AuthMiddleware] Total middleware time: ${endTotal - startTotal} ms`);
+      console.log(`[AuthMiddleware]  Total request   process time : ${endTotal - startTotal} ms`);
+    console.log("==================================================================================");
+
       return next();
     } else {
       this.handleUnauthorized(res, req);
