@@ -64,8 +64,8 @@ export const mapToOrderMarketDto = (data: OrderMarket[]): OrderMarketDto[] => {
 
 
 function foramtMarketRunner(bettingType, marketName: string, runner: Runner): Runner {
-    if (bettingType != MarketBettingType.ASIAN_HANDICAP_SINGLE_LINE &&
-        bettingType != MarketBettingType.ASIAN_HANDICAP_DOUBLE_LINE) {
+    if (bettingType !=  'ASIAN_HANDICAP_SINGLE_LINE' &&
+        bettingType != 'ASIAN_HANDICAP_DOUBLE_LINE') {
         return runner;
     }
     const applySign = marketName == "Goal Lines" ? false : true;
