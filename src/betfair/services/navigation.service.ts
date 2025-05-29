@@ -1,28 +1,21 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import axios, { AxiosInstance } from 'axios';
+import  { AxiosInstance } from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
-import * as http from 'http';
+
 
 
 @Injectable()
 export class NavigationService {
-  private axiosInstance: AxiosInstance;
 
   constructor(
     private configService: ConfigService,
-    private logger: LoggerService
+    private logger: LoggerService,
+        @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance, 
   ) {
 
-    this.axiosInstance = axios.create({
-      httpAgent: new http.Agent({
-        keepAlive: true,
-        maxSockets: 100,
-        maxFreeSockets: 50,
-        timeout: 5000,
-      }),
-    });
+
   }
 
   bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
@@ -39,7 +32,7 @@ export class NavigationService {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports/${id}`
       const params = { locale }
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data;
     } catch (error) {
       this.logger.error(
@@ -58,7 +51,7 @@ export class NavigationService {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/group/${id}`
       const params = { locale }
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data;
     } catch (error) {
       this.logger.error(
@@ -78,7 +71,7 @@ export class NavigationService {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/event/${id}`
       const params = { locale }
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data;;
     } catch (error) {
       this.logger.error(
@@ -96,7 +89,7 @@ export class NavigationService {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/navigation/sports`;
       const params = { domain_name: userSession?.session_domain_name, locale }
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data;
     } catch (error) {
       this.logger.error(
@@ -113,7 +106,7 @@ export class NavigationService {
       const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
       const url = `${baseUrl}/navigation/event-market/${id}`;
 
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data
 
     } catch (error) {
@@ -130,7 +123,7 @@ export class NavigationService {
       const baseUrl = this.configService.get(this.bf_rest_SERVER_URL);
       const url = `${baseUrl}/navigation/search`;
       const params = { page, size, keyword, eventTypeIds, locale }
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response?.data?.data
     } catch (error) {
       this.logger.error(

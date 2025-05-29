@@ -1,5 +1,5 @@
-import { Injectable } from '@nestjs/common';
-import axios from 'axios';
+import { Inject, Injectable } from '@nestjs/common';
+import axios, { AxiosInstance } from 'axios';
 import { SB_USER_PlaceBetDto } from 'src/betfair/dto/sbUserPlace.BetDto';
 import { LoggerService } from 'src/common/logger.service';
 import { PendingBet } from 'src/models/pending_bet';
@@ -13,6 +13,7 @@ import { BookmakerMarket } from 'src/models/bookmaker';
 export class SbOrderService {
 
   constructor(
+  @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance,
     private logger: LoggerService,
     private bookMakerService: BookMakerService,
     private fancyService: FancyService
@@ -83,7 +84,7 @@ export class SbOrderService {
   private async getUserSBPendingBets(userId: string) {
     const url = `${process.env.API_SERVER_URL}/v1/api/bf_placebet/user_pending/SB/${userId}`
     try {
-      const userMarketResponse = await axios.get(url);
+      const userMarketResponse = await this.axios.get(url);
       return (userMarketResponse?.data?.result || []) as PendingBet[];
     } catch (error) {
       this.logger.error(`Error get SB pending bets from api service url: ${url}, ${error.message}`, SbOrderService.name);

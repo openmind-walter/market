@@ -1,9 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
 import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
-import * as http from 'http';
 import { BetStatus } from 'src/models';
 import { SbOrderService } from 'src/sb/sb.order.service';
 import { OrderMarket } from 'src/models/orderMarket';
@@ -13,23 +12,14 @@ import { mapToOrderMarketDto, OrderMarketDto } from '../dto/orderMarket.dto';
 @Injectable()
 export class OrderService {
   bf_rest_SERVER_URL = 'BF_REST_SERVER_URL'
-  private axiosInstance: AxiosInstance;
+
 
   constructor(
+    @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance,
     private configService: ConfigService,
     private logger: LoggerService,
-    private sbOrderService: SbOrderService
-  ) {
-
-    this.axiosInstance = axios.create({
-      httpAgent: new http.Agent({
-        keepAlive: true,
-        maxSockets: 100,
-        maxFreeSockets: 50,
-        timeout: 5000,
-      }),
-    });
-  }
+    private sbOrderService: SbOrderService,
+  ) {}
 
 
   async getlistCurrentOrders(marketIds: string, userSession: UserSession) {
@@ -37,7 +27,7 @@ export class OrderService {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-order/${userSession?.session_id}`;
       const params = { marketIds };
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
 
       return response.data?.data;
     } catch (error) {
@@ -64,7 +54,7 @@ export class OrderService {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
       const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
       const [bfOrdersResponse, sbOrders] = await Promise.all([
-        this.axiosInstance.get(url, { params }).then(res => res.data ?? []).catch(() => []),
+        this.axios.get(url, { params }).then(res => res.data ?? []).catch(() => []),
 
         this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id, eventIds,
           marketIds,
@@ -91,7 +81,7 @@ export class OrderService {
 
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/list-market-book`;
       const params = { marketIds };
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -108,7 +98,7 @@ export class OrderService {
     try {
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/settled-order`;
       const params = { betIds, customerOrderRefs, bf_username, betStatus };
-      const response = await this.axiosInstance.get(url, { params });
+      const response = await this.axios.get(url, { params });
       return response.data?.data;
     } catch (error) {
       this.logger.error(
@@ -121,7 +111,7 @@ export class OrderService {
   }
 
 
-  async getOrderMarkets(marketIds: string[]) :Promise<OrderMarketDto[]> {
+  async getOrderMarkets(marketIds: string[]): Promise<OrderMarketDto[]> {
     const MARKET_IDS = marketIds?.join(",");
     const url = `${process.env.API_SERVER_URL}/v1/api/get_market`;
     try {
