@@ -14,7 +14,10 @@ export interface OrderMarketDto {
         bettingType: string;
         marketType: string;
     };
-    eventName: string;
+    event:{
+        id: string;
+        name: string;
+    },
     eventType: {
         id: number;
         name: string;
@@ -34,20 +37,23 @@ interface Runner {
 
 export const mapToOrderMarketDto = (data: OrderMarket[]): OrderMarketDto[] => {
     return data.map(market => ({
-        competitionName: market.COMPETITIONNAME,
-        description: {
-            bettingType: market.DESCRIPTION.bettingType,
-            marketType: market.DESCRIPTION.marketType,
-        },
-        eventName: market.EVENTNAME,
-        eventType: {
-            id: market.EVENTTYPE.id,
-            name: market.EVENTTYPE.name,
-        },
         marketId: market.MARKETID,
         marketName: market.MARKETNAME,
         marketStartTime: market.MARKETSTARTTIME,
         parentEventName: market.PARENTEVENTNAME,
+            competitionName: market.COMPETITIONNAME,
+        description: {
+            bettingType: market.DESCRIPTION.bettingType,
+            marketType: market.DESCRIPTION.marketType,
+        },
+        event: {
+            id: market.EVENTID,
+            name: market.EVENTNAME,
+        },
+        eventType: {
+            id: market.EVENTTYPE.id,
+            name: market.EVENTTYPE.name,
+        },
         runners: market.RUNNERS.map((runner: { [key: string]: any }) => {
             const maketRunner = {
                 handicap: runner.handicap,
