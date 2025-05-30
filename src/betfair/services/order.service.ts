@@ -19,6 +19,7 @@ export class OrderService {
     private configService: ConfigService,
     private logger: LoggerService,
     private sbOrderService: SbOrderService,
+
   ) {}
 
 
@@ -111,20 +112,8 @@ export class OrderService {
   }
 
 
-  async getOrderMarkets(marketIds: string[]): Promise<OrderMarketDto[]> {
-    const MARKET_IDS = marketIds?.join(",");
-    const url = `${process.env.API_SERVER_URL}/v1/api/get_market`;
-    try {
-      const marketResponse = await axios.post(url, { MARKET_IDS });
-      if (marketResponse?.data.status != 'ok') return [];
-      const orderMarkets = marketResponse?.data?.result as OrderMarket[]
-      return mapToOrderMarketDto(orderMarkets);
-    } catch (error) {
-      this.logger.error(`Error get   order's   market from api service url: ${url}, ${error.message}`, SbOrderService.name);
-    }
-  }
 
-
+  
 }
 
 

@@ -56,7 +56,7 @@ export class BetfairController {
       if (idArray.length === 0) {
         throw new NotFoundException('No valid IDs provided');
       }
-      const items = await this.marketCatalogService.getMarkets(idArray, marketStatusFilter?.locale);
+      const items = await this.marketCatalogService.getMarketsStatus(idArray, marketStatusFilter?.locale);
       if (!items) {
         throw new NotFoundException(`Market with IDs not found`);
       }
@@ -295,7 +295,7 @@ export class BetfairController {
       if (idArray.length === 0) {
         throw new NotFoundException('No valid IDs provided');
       }
-      const items = await this.orderService.getOrderMarkets(idArray)
+      const items = await this.marketCatalogService.fetchOrderMarkets(idArray)
       return new ApiResponseDto(ApiMessage.SUCCESS, items);
     } catch (err) {
       return err.status == 404
