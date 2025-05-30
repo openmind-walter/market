@@ -118,6 +118,7 @@ export class MarketCatalogService {
    */
   async getMarketsStatus(marketIds: string[], local?) {
     try {
+      if (!Array.isArray(marketIds) || marketIds?.length == 0) return [];
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
       const params = { ids: marketIds.join(','), local };
       const response = await this.axios.get(url, { params });
@@ -214,7 +215,7 @@ export class MarketCatalogService {
       const foundMarketIds = orderMarkets.map(m => m.MARKETID);
       const missingMarketIds = marketIds.filter(id => !foundMarketIds.includes(id));
 
-      const missingMarketsStatus = await this.getMarketsStatus(missingMarketIds);
+      const missingMarketsStatus = missingMarketIds?.length > 0 ? await this.getMarketsStatus(missingMarketIds) : [];
       return [...missingMarketsStatus, ...mapToOrderMarketDto(orderMarkets)];
     } catch (error) {
       this.logger.error(
