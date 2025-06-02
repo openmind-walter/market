@@ -3,6 +3,8 @@ import { ConfigService } from '@nestjs/config';
 import { LoggerService } from 'src/common';
 import axios, { AxiosInstance } from 'axios';
 import { MarketCatalogue, MarketEvent } from 'src/models';
+import { mapToOrderMarketDto } from '../dto/orderMarket.dto';
+import { OrderMarket } from 'src/models/orderMarket';
 
 @Injectable()
 export class MarketCatalogService {
@@ -12,7 +14,7 @@ export class MarketCatalogService {
     @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance,
     private configService: ConfigService,
     private logger: LoggerService,
-    
+
   ) {
 
 
@@ -114,8 +116,9 @@ export class MarketCatalogService {
    * @param locale Optional. The locale of the market.
    * @returns The market catalogue for the specified market ID.
    */
-  async getMarkets(marketIds: string[], local?) {
+  async getMarketsStatus(marketIds: string[], local?) {
     try {
+      if (!Array.isArray(marketIds) || marketIds?.length == 0) return [];
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/market_status`
       const params = { ids: marketIds.join(','), local };
       const response = await this.axios.get(url, { params });
@@ -131,7 +134,7 @@ export class MarketCatalogService {
       const params = { maxResults, locale };
       const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/match-odds-markets/${eventTypeId}`
       const response = await this.axios.get(url, { params });
-      return response.data?.data  as MarketCatalogue[];
+      return response.data?.data as MarketCatalogue[];
     }
     catch (error) {
       this.logger.error(`get MatchOddsMarket By Event Type: ${error}`, MarketCatalogService.name);
@@ -190,6 +193,36 @@ export class MarketCatalogService {
       return response.data?.data;
     } catch (error) {
       this.logger.error(`get currency rate: ${error}`, MarketCatalogService.name);
+    }
+  }
+
+
+  /**
+   * Retrieves order markets for the given market IDs.
+   * If some markets are not found, fetches their status as fallback.
+   * @param marketIds Array of market IDs to fetch.
+   * @returns Array containing [marketsStatus, orderMarketsDto]
+   */
+  async fetchOrderMarkets(marketIds: string[]) {
+    const joinedMarketIds = marketIds?.join(",");
+    const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
+    try {
+      const marketResponse = await axios.post(apiUrl, { MARKET_IDS: joinedMarketIds });
+
+      const orderMarkets: OrderMarket[] = marketResponse?.data.status == 'ok'
+        ? marketResponse?.data?.result as OrderMarket[]
+        : [];
+      const foundMarketIds = orderMarkets.map(m => m.MARKETID);
+      const missingMarketIds = marketIds.filter(id => !foundMarketIds.includes(id));
+
+      const missingMarketsStatus = missingMarketIds?.length > 0 ? await this.getMarketsStatus(missingMarketIds) : [];
+      return [...missingMarketsStatus, ...mapToOrderMarketDto(orderMarkets)];
+    } catch (error) {
+      this.logger.error(
+        `Error fetching order markets from API: ${apiUrl}, ${error.message}`,
+        MarketCatalogService.name
+      );
+      return [];
     }
   }
 
