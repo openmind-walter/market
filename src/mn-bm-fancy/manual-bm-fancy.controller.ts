@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Put, Req } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ManualMarketService } from './manual.market.service';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { UpdateMarketApiStatusDto } from './dto/update.market.api.status.dto';
@@ -12,7 +12,6 @@ export class MnBmFancyController {
 
   constructor(private marketService: ManualMarketService) { }
 
-
   @Get('/:status/:marketType/:wl')
   @ApiOperation({ summary: 'Get manual market by status, market type, and white label ID' })
   @ApiResponse({
@@ -24,6 +23,24 @@ export class MnBmFancyController {
     status: 400,
     description: 'Bad Request',
     type: ApiResponseDto,
+  })
+  @ApiParam({
+    name: 'status',
+    enum: ['ACTIVE', 'CLOSED'],
+    required: true,
+    description: "Market status ('ACTIVE' or 'CLOSED')",
+  })
+  @ApiParam({
+    name: 'marketType',
+    enum: ['FANCY', 'BOOKMAKER'],
+    required: true,
+    description: "Market type ('FANCY' or 'BOOKMAKER')",
+  })
+  @ApiParam({
+    name: 'wl',
+    required: true,
+    description: 'White label ID (number)',
+    type: String,
   })
   async getManualMarket(
     @Param('status') status: 'ACTIVE' | 'CLOSED',
