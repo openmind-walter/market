@@ -59,6 +59,7 @@ async getlistCurrentOrdersOfUser(
   try {
     const bfResponse = await axios.get(url, { params });
     bfOrders = Array.isArray(bfResponse?.data?.data) ? bfResponse.data.data : [];
+    console.log('bfOrders',userSession?.session_id,bfOrders?.length, bfOrders?.map(order => order?.customerOrderRef).join(', '));
   } catch (error) {
     this.logger.error(`Failed to fetch Betfair orders: ${error.message}`,OrderService.name);
   }
