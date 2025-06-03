@@ -5,9 +5,7 @@ import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
 import { BetStatus } from 'src/models';
 import { SbOrderService } from 'src/sb/sb.order.service';
-import { OrderMarket } from 'src/models/orderMarket';
-import { mapToOrderMarketDto, OrderMarketDto } from '../dto/orderMarket.dto';
-import { CurrentOrder } from 'src/models/currentOrder';
+
 
 
 @Injectable()
