@@ -197,34 +197,52 @@ export class MarketCatalogService {
   }
 
 
-  /**
-   * Retrieves order markets for the given market IDs.
-   * If some markets are not found, fetches their status as fallback.
-   * @param marketIds Array of market IDs to fetch.
-   * @returns Array containing [marketsStatus, orderMarketsDto]
-   */
-  async fetchOrderMarkets(marketIds: string[]) {
-    const joinedMarketIds = marketIds?.join(",");
-    const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
+async fetchOrderMarkets(marketIds: string[]) {
+  const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
+
+  let bfMarkets  = [];
+  let foundMarketIds: Set<string> = new Set();
+
+  //Fetch from getMarketsStatus
+  try {
+    const result = await this.getMarketsStatus(marketIds);
+    bfMarkets = Array.isArray(result) ? result : [result].filter(Boolean);
+    foundMarketIds = new Set(bfMarkets.map(m => m.marketId?.toString().trim()));
+  } catch (statusError) {
+    this.logger.error(
+       `Failed to get markets from bf getMarketsStatus: ${statusError.message}`,
+      MarketCatalogService.name
+    );
+  }
+
+  // NOT found
+  const missingMarketIds = marketIds
+    .map(id => id.toString().trim())
+    .filter(id => !foundMarketIds.has(id));
+
+  let apiMarkets: OrderMarket[] = [];
+
+  // Fetch only missing markets
+  if (missingMarketIds.length > 0) {
     try {
-      const marketResponse = await axios.post(apiUrl, { MARKET_IDS: joinedMarketIds });
+      const marketResponse = await axios.post(apiUrl, {
+        MARKET_IDS: missingMarketIds.join(","),
+      });
 
-      const orderMarkets: OrderMarket[] = marketResponse?.data.status == 'ok'
-        ? marketResponse?.data?.result as OrderMarket[]
-        : [];
-      const foundMarketIds = orderMarkets.map(m => m.MARKETID);
-      const missingMarketIds = marketIds.filter(id => !foundMarketIds.includes(id));
-
-      const missingMarketsStatus = missingMarketIds?.length > 0 ? await this.getMarketsStatus(missingMarketIds) : [];
-      return [...missingMarketsStatus, ...mapToOrderMarketDto(orderMarkets)];
-    } catch (error) {
+      if (marketResponse?.data?.status === 'ok' && Array.isArray(marketResponse.data.result)) {
+        apiMarkets = marketResponse.data.result as OrderMarket[];
+      }
+    } catch (axiosError) {
       this.logger.error(
-        `Error fetching order markets from API: ${apiUrl}, ${error.message}`,
+        `Failed to fetch markets from internal API: ${apiUrl}, ${axiosError.message}`,
         MarketCatalogService.name
       );
-      return [];
     }
   }
+
+  const allMarkets = [...bfMarkets, ...mapToOrderMarketDto(apiMarkets)];
+  return allMarkets;
+}
 
 
 }
