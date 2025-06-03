@@ -12,6 +12,50 @@ export class MnBmFancyController {
 
   constructor(private marketService: ManualMarketService) { }
 
+
+  @Get('/all/:marketType/:wl')
+  @ApiOperation({
+    summary: 'Get manual market by status, market type, and white label ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Manual market data retrieved',
+    type: ApiResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request',
+    type: ApiResponseDto,
+  })
+  async getAllManualMarket(
+    @Param('marketType') marketType: 'FANCY' | 'BOOKMAKER',
+    @Param('wl') whiteLabelId: string,
+  ) {
+    try {
+      if (marketType !== 'FANCY' && marketType !== 'BOOKMAKER') {
+        return new HttpException(
+          new ApiResponseDto(ApiMessage.ERROR, 'Invalid marketType'),
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      const parsedWhiteLabelId = Number(whiteLabelId);
+      if (isNaN(parsedWhiteLabelId) || parsedWhiteLabelId <= 0) {
+        return new HttpException(
+          new ApiResponseDto(ApiMessage.ERROR, 'Invalid whiteLabelId'),
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      const result = await this.marketService.getAllManualMarkets(
+        marketType,
+        whiteLabelId,
+      );
+      return new ApiResponseDto(ApiMessage.SUCCESS, result);
+    } catch (err: any) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
+
   @Get('/:status/:marketType/:wl')
   @ApiOperation({ summary: 'Get manual market by status, market type, and white label ID' })
   @ApiResponse({
@@ -49,7 +93,7 @@ export class MnBmFancyController {
   ) {
     try {
       if (status !== 'ACTIVE' && status !== 'CLOSED') {
-        throw new HttpException(
+        return new HttpException(
           new ApiResponseDto(ApiMessage.ERROR, 'Invalid status'),
           HttpStatus.BAD_REQUEST,
         );
@@ -62,7 +106,7 @@ export class MnBmFancyController {
       }
       const parsedWhiteLabelId = Number(whiteLabelId);
       if (isNaN(parsedWhiteLabelId) || parsedWhiteLabelId <= 0) {
-        throw new HttpException(
+       return new HttpException(
           new ApiResponseDto(ApiMessage.ERROR, 'Invalid whiteLabelId'),
           HttpStatus.BAD_REQUEST,
         );
