@@ -5,8 +5,7 @@ import { LoggerService } from 'src/common/logger.service';
 import { UserSession } from 'src/models/session';
 import { BetStatus } from 'src/models';
 import { SbOrderService } from 'src/sb/sb.order.service';
-import { OrderMarket } from 'src/models/orderMarket';
-import { mapToOrderMarketDto, OrderMarketDto } from '../dto/orderMarket.dto';
+
 
 
 @Injectable()
@@ -42,38 +41,47 @@ export class OrderService {
   }
 
 
-  async getlistCurrentOrdersOfUser(
-    userSession: UserSession,
-    eventIds?: string,
-    marketIds?: string,
-    eventTypeIds?: string,
-    locale?: string,
-    getFromSource?: boolean
-  ): Promise<any[]> {
-    try {
-      // Construct the URL for fetching Betfair orders
-      const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
-      const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
-      const [bfOrdersResponse, sbOrders] = await Promise.all([
-        this.axios.get(url, { params }).then(res => res.data ?? []).catch(() => []),
+async getlistCurrentOrdersOfUser(
+  userSession: UserSession,
+  eventIds?: string,
+  marketIds?: string,
+  eventTypeIds?: string,
+  locale?: string,
+  getFromSource?: boolean
+): Promise<any[]> {
+  let bfOrders= [];
+  let sbOrders=[];
 
-        this.sbOrderService.getSBPendingBets(userSession?.session_id, userSession?.session_domain_id, eventIds,
-          marketIds,
-          eventTypeIds).catch(() => [])
-      ]);
+  const params = { eventIds, marketIds, eventTypeIds, locale, getFromSource };
+  const url = `${this.configService.get(this.bf_rest_SERVER_URL)}/bf/current-user-order/${userSession?.session_id}`;
 
-      const bfOrders = Array.isArray(bfOrdersResponse?.data) ? bfOrdersResponse.data : [];
-      return [...bfOrders, ...sbOrders]?.sort(
-        (a, b) => Number(b?.customerOrderRef) - Number(a?.customerOrderRef)
-      );
-    } catch (error) {
-      this.logger.error(
-        `Error fetching current orders: ${error.message}`,
-        OrderService.name
-      );
-      return [];
-    }
+  
+  try {
+    const bfResponse = await axios.get(url, { params });
+    bfOrders = Array.isArray(bfResponse?.data?.data) ? bfResponse.data.data : [];
+    console.log('bfOrders',userSession?.session_id,bfOrders?.length, bfOrders?.map(order => order?.customerOrderRef).join(', '));
+  } catch (error) {
+    this.logger.error(`Failed to fetch Betfair orders: ${error.message}`,OrderService.name);
   }
+
+  // Fetch SB orders
+  try {
+    sbOrders = await this.sbOrderService.getSBPendingBets(
+      userSession?.session_id,
+      userSession?.session_domain_id,
+      eventIds,
+      marketIds,
+      eventTypeIds
+    );
+  } catch (error) {
+    this.logger.error(`Failed to fetch SB orders: ${error.message}`,OrderService.name);
+  }
+
+  return [...bfOrders, ...sbOrders].sort(
+    (a, b) => Number(b?.customerOrderRef) - Number(a?.customerOrderRef)
+  );
+}
+
 
 
   async getListOfMarketBook(marketIds) {

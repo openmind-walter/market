@@ -10,7 +10,7 @@ import { CreateManualMarketDto } from './dto/create-market.dto';
 const BASE_URL = 'MN_BM_FANCY_SERVER_URL';
 @Injectable()
 export class ManualMarketService {
- 
+
     private axiosInstance: AxiosInstance;
     constructor(
         private configService: ConfigService,
@@ -87,6 +87,23 @@ export class ManualMarketService {
         } catch (error) {
             this.loggerService.error(
                 `Error  update manual market API Status , url: ${url}  ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
+                ManualMarketService.name,
+            );
+            return null;
+        }
+    }
+
+    async getAllManualMarkets(
+        marketType: 'BOOKMAKER' | 'FANCY',
+        whiteLabelId: string,
+    ) {
+        const url = `${this.configService.get(BASE_URL)}/v1/mn-bm-fancy-market/all/${marketType}/${whiteLabelId}`;
+        try {
+            const response = await this.axiosInstance.get(url);
+            return response.data?.data;
+        } catch (error) {
+            this.loggerService.error(
+                `Error fetching All Manual Markets for  whiteLabelId:  ${whiteLabelId}, url: ${url}  ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
                 ManualMarketService.name,
             );
             return null;

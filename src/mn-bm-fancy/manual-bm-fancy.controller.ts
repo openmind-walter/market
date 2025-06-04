@@ -1,5 +1,5 @@
 import { Body, Controller, Get, HttpException, HttpStatus, Param, Post, Put, Req } from '@nestjs/common';
-import { ApiBody, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ManualMarketService } from './manual.market.service';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { UpdateMarketApiStatusDto } from './dto/update.market.api.status.dto';
@@ -11,6 +11,49 @@ import { UpdateMarketBetConfigDto } from './dto/update.market.bet.config.dto';
 export class MnBmFancyController {
 
   constructor(private marketService: ManualMarketService) { }
+
+
+  @Get('/all/:marketType/:wl')
+  @ApiOperation({
+    summary: 'Get manual market by status, market type, and white label ID',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Manual market data retrieved',
+    type: ApiResponseDto,
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request',
+    type: ApiResponseDto,
+  })
+  async getAllManualMarket(
+    @Param('marketType') marketType: 'FANCY' | 'BOOKMAKER',
+    @Param('wl') whiteLabelId: string,
+  ) {
+    try {
+      if (marketType !== 'FANCY' && marketType !== 'BOOKMAKER') {
+        return new HttpException(
+          new ApiResponseDto(ApiMessage.ERROR, 'Invalid marketType'),
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      const parsedWhiteLabelId = Number(whiteLabelId);
+      if (isNaN(parsedWhiteLabelId) || parsedWhiteLabelId <= 0) {
+        return new HttpException(
+          new ApiResponseDto(ApiMessage.ERROR, 'Invalid whiteLabelId'),
+          HttpStatus.BAD_REQUEST,
+        );
+      }
+      const result = await this.marketService.getAllManualMarkets(
+        marketType,
+        whiteLabelId,
+      );
+      return new ApiResponseDto(ApiMessage.SUCCESS, result);
+    } catch (err: any) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
 
 
   @Get('/:status/:marketType/:wl')
@@ -25,6 +68,24 @@ export class MnBmFancyController {
     description: 'Bad Request',
     type: ApiResponseDto,
   })
+  @ApiParam({
+    name: 'status',
+    enum: ['ACTIVE', 'CLOSED'],
+    required: true,
+    description: "Market status ('ACTIVE' or 'CLOSED')",
+  })
+  @ApiParam({
+    name: 'marketType',
+    enum: ['FANCY', 'BOOKMAKER'],
+    required: true,
+    description: "Market type ('FANCY' or 'BOOKMAKER')",
+  })
+  @ApiParam({
+    name: 'wl',
+    required: true,
+    description: 'White label ID (number)',
+    type: String,
+  })
   async getManualMarket(
     @Param('status') status: 'ACTIVE' | 'CLOSED',
     @Param('marketType') marketType: 'FANCY' | 'BOOKMAKER',
@@ -32,7 +93,7 @@ export class MnBmFancyController {
   ) {
     try {
       if (status !== 'ACTIVE' && status !== 'CLOSED') {
-        throw new HttpException(
+        return new HttpException(
           new ApiResponseDto(ApiMessage.ERROR, 'Invalid status'),
           HttpStatus.BAD_REQUEST,
         );
@@ -45,7 +106,7 @@ export class MnBmFancyController {
       }
       const parsedWhiteLabelId = Number(whiteLabelId);
       if (isNaN(parsedWhiteLabelId) || parsedWhiteLabelId <= 0) {
-        throw new HttpException(
+       return new HttpException(
           new ApiResponseDto(ApiMessage.ERROR, 'Invalid whiteLabelId'),
           HttpStatus.BAD_REQUEST,
         );
