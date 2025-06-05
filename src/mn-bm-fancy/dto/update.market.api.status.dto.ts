@@ -5,7 +5,7 @@ export class UpdateMarketApiStatusDto {
 
   @ApiProperty({ description: 'Internal Market ID' })
   @IsString()
-  INERNAL_MARKET_ID: string;
+  INTERNAL_MARKET_ID: string;
 
 
   @ApiProperty({ description: 'API Name' })

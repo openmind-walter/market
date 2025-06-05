@@ -1,11 +1,18 @@
-import { IsBoolean, IsNumber, IsObject, IsOptional, IsString, ValidateNested } from 'class-validator';
+import {
+  IsBoolean,
+  IsNumber,
+  IsObject,
+  IsOptional,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { Type } from 'class-transformer';
 
 export class UpdateMarketBetConfigDto {
   @ApiProperty({ description: 'Internal Market ID' })
   @IsString()
-  INERNAL_MARKET_ID: string;
+   INTERNAL_MARKET_ID: string;
 
   @ApiProperty({
     description: 'Array of bet configurations',
