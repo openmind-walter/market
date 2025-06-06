@@ -198,6 +198,9 @@ export class MarketCatalogService {
 
 
 async fetchOrderMarkets(marketIds: string[]) {
+
+      const uniqueMarketIds = [...new Set(marketIds.filter(Boolean))];
+    if (uniqueMarketIds?.length === 0) return [];
   const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
 
   let bfMarkets  = [];
@@ -205,7 +208,7 @@ async fetchOrderMarkets(marketIds: string[]) {
 
   //Fetch from getMarketsStatus
   try {
-    const result = await this.getMarketsStatus(marketIds);
+    const result = await this.getMarketsStatus(uniqueMarketIds);
     bfMarkets = Array.isArray(result) ? result : [result].filter(Boolean);
     foundMarketIds = new Set(bfMarkets.map(m => m.marketId?.toString().trim()));
   } catch (statusError) {
@@ -216,7 +219,7 @@ async fetchOrderMarkets(marketIds: string[]) {
   }
 
   // NOT found
-  const missingMarketIds = marketIds
+  const missingMarketIds = uniqueMarketIds
     .map(id => id.toString().trim())
     .filter(id => !foundMarketIds.has(id));
 
