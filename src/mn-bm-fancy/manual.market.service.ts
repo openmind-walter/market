@@ -6,6 +6,8 @@ import { LoggerService } from 'src/common/logger.service';
 import { UpdateMarketApiStatusDto } from './dto/update.market.api.status.dto';
 import { UpdateMarketBetConfigDto } from './dto/update.market.bet.config.dto';
 import { CreateManualMarketDto } from './dto/create-market.dto';
+import { BookmakerMarket } from 'src/models/bookmaker';
+import { UpdateBookmakerOddsListDto } from './dto/update.bm.odds.dto';
 
 const BASE_URL = 'MN_BM_FANCY_SERVER_URL';
 @Injectable()
@@ -108,6 +110,51 @@ export class ManualMarketService {
             );
             return null;
         }
+    }
+
+
+    async getBookmakerMarket(internalMarketId: string, eventId: string, whiteLabelId: number): Promise<BookmakerMarket | null> {
+        const url = `${this.configService.get(BASE_URL)}/v1/mn-bm/${eventId}/${internalMarketId}/${whiteLabelId}`;
+        try {
+            const response = await this.axiosInstance.get(url);
+            return response.data?.data;
+        } catch (error) {
+            this.loggerService.error(
+                `Error  get  manual  bookmaker:  ${whiteLabelId}, url: ${url}  ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
+                ManualMarketService.name,
+            );
+            return null;
+        }
+    }
+
+
+
+    async updateStatus(internalMarketId: string, eventId: string, whiteLabelId: string, status: string) {
+        const url = `${this.configService.get(BASE_URL)}/v1/mn-bm/status/${eventId}/${internalMarketId}/${whiteLabelId}`;
+        try {
+            const response = await this.axiosInstance.put(url, { status });
+            return response.data?.data || null;
+        } catch (error) {
+            this.loggerService.error(
+                `Error  update status  manual bookmaker ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
+                ManualMarketService.name,
+            );
+            return null;
+        }
+    }
+    async updateOdds(internalMarketId: string, eventId: string, whiteLabelId: number, body: UpdateBookmakerOddsListDto) {
+        const url = `${this.configService.get(BASE_URL)}/v1/mn-bm/odds/${eventId}/${internalMarketId}/${whiteLabelId}`;
+        try {
+            const response = await this.axiosInstance.put(url, body);
+            return response.data?.data || null;
+        } catch (error) {
+            this.loggerService.error(
+                `Error  update Odds manual bookmaker  ${error.message} ${process.env?.MN_BM_FANCY_SERVER_URL} `,
+                ManualMarketService.name,
+            );
+            return null;
+        }
+
     }
 
 
