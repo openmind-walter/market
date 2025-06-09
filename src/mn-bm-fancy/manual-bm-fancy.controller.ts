@@ -218,6 +218,30 @@ export class MnBmFancyController {
   }
 
 
+  //   bookmaker
+
+  @Get('/bm/:eventId/:internalMarketId/:whiteLabelId')
+  @ApiOperation({ summary: 'Get Bookmaker Market by Event, Market, and White Label ID' })
+  @ApiParam({ name: 'eventId', required: true, type: String })
+  @ApiParam({ name: 'internalMarketId', required: true, type: String })
+  @ApiParam({ name: 'whiteLabelId', required: true, type: String })
+  @ApiResponse({ status: 200, description: 'Bookmaker market retrieved successfully' })
+  @ApiResponse({ status: 500, description: 'Internal server error' })
+  async getBookmakerMarket(
+    @Param() params: GetBookmakerMarketParams,
+  ) {
+    try {
+      const { eventId, internalMarketId, whiteLabelId } = params;
+      const result = await this.marketService.getBookmakerMarket(internalMarketId, eventId, Number(whiteLabelId))
+      return new ApiResponseDto(ApiMessage.SUCCESS, result);
+
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
+
+
   @Put('/bm/status/:eventId/:internalMarketId/:whiteLabelId')
   @ApiOperation({ summary: 'update Bookmaker Market status' })
   @ApiParam({ name: 'eventId', required: true, type: String })
@@ -277,26 +301,6 @@ export class MnBmFancyController {
   }
 
 
-
-  @Get('/bm/:eventId/:internalMarketId/:whiteLabelId')
-  @ApiOperation({ summary: 'Get Bookmaker Market by Event, Market, and White Label ID' })
-  @ApiParam({ name: 'eventId', required: true, type: String })
-  @ApiParam({ name: 'internalMarketId', required: true, type: String })
-  @ApiParam({ name: 'whiteLabel', required: true, type: String })
-  @ApiResponse({ status: 200, description: 'Bookmaker market retrieved successfully' })
-  @ApiResponse({ status: 500, description: 'Internal server error' })
-  async getBookmakerMarket(
-    @Param() params: GetBookmakerMarketParams,
-  ) {
-    try {
-      const { eventId, internalMarketId, whiteLabelId } = params;
-      const result = await this.marketService.getBookmakerMarket(internalMarketId, eventId, Number(whiteLabelId))
-      return new ApiResponseDto(ApiMessage.SUCCESS, result);
-
-    } catch (err) {
-      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
-    }
-  }
 
 
 }
