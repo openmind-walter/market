@@ -18,4 +18,5 @@ export default {
   bf_bm_service_id: 'BF001',
   liveMatchKey: 'live_match',
   mn_service_id: 'MN001',
+   mnHashKey: 'mn_hash_set',
 }

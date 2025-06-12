@@ -5,7 +5,7 @@ import { BookmakerMarket, BookmakerRunnerStaus, BookmakerStaus, BookmakerType } 
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
 
-const { sbHashKey, sb_service_id, bf_bm_service_id, mn_service_id } = configuration;
+const { sbHashKey, sb_service_id, bf_bm_service_id, mn_service_id, mnHashKey } = configuration;
 
 @Injectable()
 export class BookMakerService {
@@ -25,12 +25,13 @@ export class BookMakerService {
       const [cachedSB, cachedBF, cachedMN] = await Promise.all([
         this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
         this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>,
-        this.redisMutiService.hGetStartWith(client, sbHashKey, mnField) as Promise<BookmakerMarket[]>,
+        this.redisMutiService.hGetStartWith(client, mnHashKey, mnField) as Promise<BookmakerMarket[]>,
       ]);
 
       const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket, wl);
       const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket, wl);
       const mnMarket = this.processBookmakerData(cachedMN, filterOutClosedMarket, wl);
+      console.log( cachedMN)
       return [...mnMarket, ...sbBM, ...sbBF];
     } catch (error) {
       this.logger.error(
