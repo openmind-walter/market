@@ -3,11 +3,11 @@ import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
 import * as http from 'http';
 import { LoggerService } from 'src/common/logger.service';
-import { UpdateMarketApiStatusDto } from './dto/update.market.api.status.dto';
-import { UpdateMarketBetConfigDto } from './dto/update.market.bet.config.dto';
-import { CreateManualMarketDto } from './dto/create-market.dto';
+import { UpdateMarketApiStatusDto } from '../dto/update.market.api.status.dto';
+import { UpdateMarketBetConfigDto } from '../dto/update.market.bet.config.dto';
+import { CreateManualMarketDto } from '../dto/create-market.dto';
 import { BookmakerMarket } from 'src/models/bookmaker';
-import { UpdateBookmakerOddsListDto } from './dto/update.bm.odds.dto';
+import { UpdateBookmakerOddsListDto } from '../dto/update.bm.odds.dto';
 
 const BASE_URL = 'MN_BM_FANCY_SERVER_URL';
 @Injectable()
@@ -20,7 +20,7 @@ export class ManualMarketService {
     ) {
         this.axiosInstance = axios.create({
             httpAgent: new http.Agent({
-                maxSockets: 30,
+                maxSockets: 10,
                 maxFreeSockets: 50,
                 timeout: 5000,
             }),

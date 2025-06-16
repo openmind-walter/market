@@ -29,4 +29,8 @@ export class CachedKeys {
   static getLiveMatchEventHashField(provider,eventId) {
     return `live_match_${provider}_${eventId}`;
   }
+
+  static getMaualMarketHashField(eventId,wl , serviceId,internalMarketId) {
+     return `manual_market_${eventId}_${wl}-${serviceId}_${internalMarketId}`
+  }
 }

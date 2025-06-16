@@ -16,5 +16,7 @@ export default {
   sbHashKey: 'sb_hash_set',
   sb_service_id: 'SB001',
   bf_bm_service_id: 'BF001',
-  liveMatchKey: 'live_match'
+  liveMatchKey: 'live_match',
+  mn_service_id: 'MN001',
+   mnHashKey: 'mn_hash_set',
 }
