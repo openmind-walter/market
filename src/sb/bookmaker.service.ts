@@ -15,7 +15,7 @@ export class BookMakerService {
     private readonly redisMutiService: RedisMultiService) { }
 
 
-  async getBookMakerEvent(eventId: string, wl, filterOutClosedMarket = false) {
+  async getBookMakerEvent(eventId: string, wl, filterOutClosedMarket = false, skipAutoBF?: boolean) {
     try {
       const client = configuration.redis.client.clientdragonfly;
       const sbField = CachedKeys.getBookMakerHashField(eventId, wl, sb_service_id, '');
@@ -24,14 +24,13 @@ export class BookMakerService {
 
       const [cachedSB, cachedBF, cachedMN] = await Promise.all([
         this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
-        this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]>,
+        !skipAutoBF?this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]> : [],
         this.redisMutiService.hGetStartWith(client, mnHashKey, mnField) as Promise<BookmakerMarket[]>,
       ]);
 
       const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket, wl);
       const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket, wl);
       const mnMarket = this.processBookmakerData(cachedMN, filterOutClosedMarket, wl);
-      console.log( cachedMN)
       return [...mnMarket, ...sbBM, ...sbBF];
     } catch (error) {
       this.logger.error(
