@@ -19,8 +19,7 @@ export class ManualBookmakerService {
         this.axiosInstance = axios.create({
             httpAgent: new http.Agent({
                 maxSockets: 10,
-                maxFreeSockets: 50,
-                timeout: 5000,
+                maxFreeSockets: 50
             }),
         });
     }
