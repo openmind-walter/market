@@ -196,44 +196,24 @@ export class MarketCatalogService {
     }
   }
 
+  async fetchOrderMarkets(marketIds: string[]) {
+    const uniqueMarketIds = [...new Set(marketIds.filter(Boolean))];
+    if (uniqueMarketIds.length === 0) return [];
 
-async fetchOrderMarkets(marketIds: string[]) {
+    const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
 
-      const uniqueMarketIds = [...new Set(marketIds.filter(Boolean))];
-    if (uniqueMarketIds?.length === 0) return [];
-  const apiUrl = `${process.env.API_SERVER_URL}/v1/api/get_market`;
+    let apiMarkets: OrderMarket[] = [];
+    let foundMarketIds: Set<string> = new Set();
 
-  let bfMarkets  = [];
-  let foundMarketIds: Set<string> = new Set();
-
-  //Fetch from getMarketsStatus
-  try {
-    const result = await this.getMarketsStatus(uniqueMarketIds);
-    bfMarkets = Array.isArray(result) ? result : [result].filter(Boolean);
-    foundMarketIds = new Set(bfMarkets.map(m => m.marketId?.toString().trim()));
-  } catch (statusError) {
-    this.logger.error(
-       `Failed to get markets from bf getMarketsStatus: ${statusError.message}`,
-      MarketCatalogService.name
-    );
-  }
-
-  // NOT found
-  const missingMarketIds = uniqueMarketIds
-    .map(id => id.toString().trim())
-    .filter(id => !foundMarketIds.has(id));
-
-  let apiMarkets: OrderMarket[] = [];
-
-  // Fetch only missing markets
-  if (missingMarketIds.length > 0) {
+    
     try {
       const marketResponse = await axios.post(apiUrl, {
-        MARKET_IDS: missingMarketIds.join(","),
+        MARKET_IDS: uniqueMarketIds.join(","),
       });
 
       if (marketResponse?.data?.status === 'ok' && Array.isArray(marketResponse.data.result)) {
         apiMarkets = marketResponse.data.result as OrderMarket[];
+        foundMarketIds = new Set(apiMarkets.map(m => m.MARKETID?.toString().trim()));
       }
     } catch (axiosError) {
       this.logger.error(
@@ -241,11 +221,29 @@ async fetchOrderMarkets(marketIds: string[]) {
         MarketCatalogService.name
       );
     }
-  }
 
-  const allMarkets = [...bfMarkets, ...mapToOrderMarketDto(apiMarkets)];
-  return allMarkets;
-}
+    const missingMarketIds = uniqueMarketIds
+      .map(id => id.toString().trim())
+      .filter(id => !foundMarketIds.has(id));
+
+    let bfMarkets: OrderMarket[] = [];
+
+    if (missingMarketIds.length > 0) {
+      try {
+        const result = await this.getMarketsStatus(missingMarketIds);
+        const markets = Array.isArray(result) ? result : [result].filter(Boolean);
+        bfMarkets = markets.map(m => m as OrderMarket);
+      } catch (statusError) {
+        this.logger.error(
+          `Failed to get markets from bf getMarketsStatus: ${statusError.message}`,
+          MarketCatalogService.name
+        );
+      }
+    }
+
+    const allMarkets = [...mapToOrderMarketDto(apiMarkets), ...bfMarkets];
+    return allMarkets;
+  }
 
 
 }
