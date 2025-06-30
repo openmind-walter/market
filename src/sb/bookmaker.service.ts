@@ -24,7 +24,7 @@ export class BookMakerService {
 
       const [cachedSB, cachedBF, cachedMN] = await Promise.all([
         this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,
-        !skipAutoBF?this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]> : [],
+        !skipAutoBF ? this.redisMutiService.hGetStartWith(client, sbHashKey, bfField) as Promise<BookmakerMarket[]> : [],
         this.redisMutiService.hGetStartWith(client, mnHashKey, mnField) as Promise<BookmakerMarket[]>,
       ]);
 
@@ -51,7 +51,10 @@ export class BookMakerService {
 
     if (!filteredMarkets.length) return [];
     const sortedMarkets = this.sortBookmakers(filteredMarkets);
-    const processedMarkets = this.processSettledRunnersBMMarket(sortedMarkets);
+    let processedMarkets = this.processSettledRunnersBMMarket(sortedMarkets);
+
+    if (!process.env.API_SERVER_URL?.includes('dev'))
+      processedMarkets = processedMarkets.filter(market => market?.type !== BookmakerType.TO_WIN_THE_TOSS);
 
     if (filterOutClosedMarket) {
       return processedMarkets.filter(market => market.status !== BookmakerStaus.CLOSED);
