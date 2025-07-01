@@ -1,11 +1,14 @@
+import './sentry/instrument';
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
 import * as compression from 'compression';
 import helmet from 'helmet';
+
 async function bootstrap() {
-  const app = true ? await NestFactory.create(AppModule) :
-    await NestFactory.create(AppModule, { logger: false });
+  const app = true
+    ? await NestFactory.create(AppModule)
+    : await NestFactory.create(AppModule, { logger: false });
 
   const config = new DocumentBuilder()
     .setTitle('Market')
