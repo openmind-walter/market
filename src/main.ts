@@ -1,4 +1,6 @@
-import './sentry/instrument';
+if (process.env.NODE_ENV === 'development') {
+  import('./sentry/instrument');
+}
 import { NestFactory } from '@nestjs/core';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { AppModule } from './app.module';
