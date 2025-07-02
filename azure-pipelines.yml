@@ -29,6 +29,8 @@ steps:
       repository_name=${branch_name}-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
       docker build . -t $repository_name:latest
+    env:
+          SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/uat') }}:
       - task: ECRPushImage@1
         inputs:
