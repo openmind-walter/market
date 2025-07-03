@@ -49,13 +49,13 @@ COPY . .
 
 # Build the application
 # RUN npm run build
-# Debug: List scripts folder and show build.sh content to verify copy
-RUN ls -la /app/scripts && cat /app/scripts/build.sh
+# Debug: Confirm the script exists and is Linux-safe
+RUN ls -la /app/scripts && file ./scripts/build.sh && cat /app/scripts/build.sh
 
-# Make sure build.sh is executable
-RUN chmod +x ./scripts/build.sh
+# Convert to Unix line endings (if needed) and make executable
+RUN sed -i 's/\r$//' ./scripts/build.sh && chmod +x ./scripts/build.sh
 
-# Run your custom build script (which runs nest build and other tasks)
+# Run the build
 RUN ./scripts/build.sh
 
 # Stage 2: Create a production image
