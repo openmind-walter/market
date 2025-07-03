@@ -43,19 +43,6 @@ COPY package*.json ./
 
 # Install dependencies
 RUN npm install
-# Install Nest CLI globally for 'nest' command
-RUN npm install -g @nestjs/cli
-
-# Copy the build script and verify it's present
-COPY scripts/build.sh ./scripts/build.sh
-
-# ✅ Confirm it exists and print contents
-RUN echo "✅ Verifying build.sh:" && \
-    ls -la ./scripts && \
-    cat ./scripts/build.sh
-
-# Fix line endings and make it executable
-RUN sed -i 's/\r$//' ./scripts/build.sh && chmod +x ./scripts/build.sh
 
 # Copy the rest of the application code to the working directory
 COPY . .
