@@ -48,7 +48,15 @@ RUN npm install
 COPY . .
 
 # Build the application
-RUN npm run build
+# RUN npm run build
+# Debug: List scripts folder and show build.sh content to verify copy
+RUN ls -la /app/scripts && cat /app/scripts/build.sh
+
+# Make sure build.sh is executable
+RUN chmod +x ./scripts/build.sh
+
+# Run your custom build script (which runs nest build and other tasks)
+RUN ./scripts/build.sh
 
 # Stage 2: Create a production image
 FROM node:20-alpine
