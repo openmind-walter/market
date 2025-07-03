@@ -19,7 +19,8 @@ pool:
 steps:
   - checkout: self
   - script: |
-      cd market
+      echo "Listing root folder to confirm location:"
+      ls -la
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
