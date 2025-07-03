@@ -44,17 +44,20 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
+# Copy the build script and verify it's present
+COPY scripts/build.sh ./scripts/build.sh
+
+# ✅ Confirm it exists and print contents
+RUN echo "✅ Verifying build.sh:" && \
+    ls -la ./scripts && \
+    cat ./scripts/build.sh
+
+# Fix line endings and make it executable
+RUN sed -i 's/\r$//' ./scripts/build.sh && chmod +x ./scripts/build.sh
+
 # Copy the rest of the application code to the working directory
 COPY . .
 
-# Build the application
-# RUN npm run build
-# Explicitly copy the build script first and give full permissions
-COPY scripts/build.sh ./scripts/build.sh
-
-# Convert to Unix line endings and give full access (read/write/execute for all)
-RUN sed -i 's/\r$//' ./scripts/build.sh && chmod 777 ./scripts/build.sh
-# Run the build script (which calls `nest build` and other logic)
 RUN ./scripts/build.sh
 
 # Stage 2: Create a production image
