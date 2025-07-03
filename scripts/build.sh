@@ -9,7 +9,8 @@ echo "Starting build process..."
 echo "NODE_ENV is set to: $NODE_ENV"
 
 # Run the NestJS build
-nest build
+# nest build
+RUN npm run build
 
 # Conditionally run Sentry sourcemaps
 if [ "$NODE_ENV" = "development" ]; then
