@@ -49,13 +49,12 @@ COPY . .
 
 # Build the application
 # RUN npm run build
-# Debug: Confirm the script exists and is Linux-safe
-RUN ls -la /app/scripts && file ./scripts/build.sh && cat /app/scripts/build.sh
+# Explicitly copy the build script first and give full permissions
+COPY scripts/build.sh ./scripts/build.sh
 
-# Convert to Unix line endings (if needed) and make executable
-RUN sed -i 's/\r$//' ./scripts/build.sh && chmod +x ./scripts/build.sh
-
-# Run the build
+# Convert to Unix line endings and give full access (read/write/execute for all)
+RUN sed -i 's/\r$//' ./scripts/build.sh && chmod 777 ./scripts/build.sh
+# Run the build script (which calls `nest build` and other logic)
 RUN ./scripts/build.sh
 
 # Stage 2: Create a production image
