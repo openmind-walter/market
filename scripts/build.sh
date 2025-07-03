@@ -1,4 +1,5 @@
 #!/bin/bash
+set -e
 
 # Load environment variables from .env file
 if [ -f .env ]; then
@@ -9,7 +10,6 @@ echo "Starting build process..."
 echo "NODE_ENV is set to: $NODE_ENV"
 
 # Run the NestJS build
-# nest build
 npm run build
 
 # Conditionally run Sentry sourcemaps
