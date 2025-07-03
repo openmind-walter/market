@@ -43,6 +43,8 @@ COPY package*.json ./
 
 # Install dependencies
 RUN npm install
+# Install Nest CLI globally for 'nest' command
+RUN npm install -g @nestjs/cli
 
 # Copy the build script and verify it's present
 COPY scripts/build.sh ./scripts/build.sh
