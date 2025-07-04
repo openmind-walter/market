@@ -35,6 +35,10 @@
 # Stage 1: Build the application
 FROM node:20-alpine AS build
 
+# Accept build argument for NODE_ENV
+ARG NODE_ENV
+ENV NODE_ENV=$NODE_ENV
+
 # Set the working directory in the container
 WORKDIR /app
 
