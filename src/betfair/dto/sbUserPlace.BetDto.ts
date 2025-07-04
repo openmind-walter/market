@@ -57,7 +57,7 @@ export class SB_USER_PlaceBetDto {
                 price: Number(bet.PRICE),
             },
             fOdds: bet?.F_ODDS,
-            dfOdds: Math.round((Number(bet.F_ODDS) - 1) * 100),
+            dfOdds: bet.PROVIDER_ID == '0' ? bet?.F_ODDS : Math.round((Number(bet.F_ODDS) - 1) * 100),
             handicap: 0,
             averagePriceMatched: bet.PRICE,
             bettingType: bet.BETTING_TYPE,
@@ -75,7 +75,7 @@ export class SB_USER_PlaceBetDto {
             serviceId: bet.SERVICE_ID,
             providerId: bet.PROVIDER_ID,
             placedDate: bet?.PLACED_ON,
-            matchedDate:bet?.MATCHED_ON ?? bet?.PLACED_ON,
+            matchedDate: bet?.MATCHED_ON ?? bet?.PLACED_ON,
             status: "EXECUTION_COMPLETE"
 
         });
