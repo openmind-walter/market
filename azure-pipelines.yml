@@ -31,6 +31,7 @@ steps:
       # Use the actual branch name as NODE_ENV
       NODE_ENV_ARG="--build-arg NODE_ENV=$branch_name"
       echo "NODE_ENV passed to Docker build: $branch_name"
+      SENTRY_ARG="--build-arg SENTRY_AUTH_TOKEN=$(SENTRY_AUTH_TOKEN)"
 
       echo "Building Docker image with $NODE_ENV_ARG"
       docker build . -t $repository_name:latest $NODE_ENV_ARG
