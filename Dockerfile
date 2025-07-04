@@ -44,11 +44,13 @@ COPY package*.json ./
 # Install dependencies
 RUN npm install
 
+# Install Nest CLI globally for 'nest' command
+RUN npm install -g @nestjs/cli
+
 # Copy the rest of the application code to the working directory
 COPY . .
 
-# Build the application
-RUN npm run build
+RUN ./scripts/build.sh
 
 # Stage 2: Create a production image
 FROM node:20-alpine
