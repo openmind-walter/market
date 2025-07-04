@@ -19,8 +19,6 @@ pool:
 steps:
   - checkout: self
   - script: |
-      echo "Listing root folder to confirm location:"
-      ls -la
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
@@ -29,9 +27,22 @@ steps:
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       repository_name=${branch_name}-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
-      docker build . -t $repository_name:latest
+
+      # Determine NODE_ENV value based on branch
+      if [ "$branch_name" = "dev" ]; then
+        NODE_ENV_ARG="--build-arg NODE_ENV=development"
+      elif [ "$branch_name" = "uat" ]; then
+        NODE_ENV_ARG="--build-arg NODE_ENV=uat"
+      elif [ "$branch_name" = "prod" ]; then
+        NODE_ENV_ARG="--build-arg NODE_ENV=production"
+      else
+        NODE_ENV_ARG="--build-arg NODE_ENV=development"
+      fi
+
+      echo "Building Docker image with $NODE_ENV_ARG"
+      docker build . -t $repository_name:latest $NODE_ENV_ARG
     env:
-          SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
+      SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/uat') }}:
       - task: ECRPushImage@1
         inputs:
