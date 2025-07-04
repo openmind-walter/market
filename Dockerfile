@@ -37,7 +37,10 @@ FROM node:20-alpine AS build
 
 # Accept build argument for NODE_ENV
 ARG NODE_ENV
+ARG SENTRY_AUTH_TOKEN
+
 ENV NODE_ENV=$NODE_ENV
+ENV SENTRY_AUTH_TOKEN=$SENTRY_AUTH_TOKEN
 
 # Set the working directory in the container
 WORKDIR /app
