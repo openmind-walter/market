@@ -12,12 +12,12 @@ echo "NODE_ENV is set to: $NODE_ENV"
 # Run the NestJS build
 nest build
 
-# Conditionally run Sentry sourcemaps
-if [ "$NODE_ENV" = "development" ]; then
-  echo "Running Sentry sourcemaps for development environment..."
+# Conditionally run Sentry sourcemaps only for the 'dev' environment
+if [ "$NODE_ENV" = "dev" ]; then
+  echo "Running Sentry sourcemaps for dev environment..."
   npm run sentry:sourcemaps
 else
-  echo "Skipping Sentry sourcemaps for non-development environment."
+  echo "Skipping Sentry sourcemaps for non-dev environment."
 fi
 
 echo "Build process finished."
