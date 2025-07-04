@@ -28,16 +28,9 @@ steps:
       repository_name=${branch_name}-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
 
-      # Determine NODE_ENV value based on branch
-      if [ "$branch_name" = "dev" ]; then
-        NODE_ENV_ARG="--build-arg NODE_ENV=development"
-      elif [ "$branch_name" = "uat" ]; then
-        NODE_ENV_ARG="--build-arg NODE_ENV=uat"
-      elif [ "$branch_name" = "prod" ]; then
-        NODE_ENV_ARG="--build-arg NODE_ENV=production"
-      else
-        NODE_ENV_ARG="--build-arg NODE_ENV=development"
-      fi
+      # Use the actual branch name as NODE_ENV
+      NODE_ENV_ARG="--build-arg NODE_ENV=$branch_name"
+      echo "NODE_ENV passed to Docker build: $branch_name"
 
       echo "Building Docker image with $NODE_ENV_ARG"
       docker build . -t $repository_name:latest $NODE_ENV_ARG
