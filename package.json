@@ -18,7 +18,7 @@
     "test:cov": "jest --coverage",
     "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "jest --config ./test/jest-e2e.json",
-    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org light-np --project market ./dist && sentry-cli sourcemaps upload --org light-np --project market ./dist"
+    "sentry:sourcemaps": "sentry-cli sourcemaps inject --org light-np --project market-api ./dist && sentry-cli sourcemaps upload --org light-np --project market-api ./dist"
   },
   "dependencies": {
     "@nestjs/axios": "^3.0.2",
@@ -28,7 +28,8 @@
     "@nestjs/platform-express": "^10.0.0",
     "@nestjs/swagger": "^7.3.1",
     "@sentry/cli": "^2.46.0",
-    "@sentry/nestjs": "^9.34.0",
+    "@sentry/nestjs": "^9.35.0",
+    "@sentry/profiling-node": "^9.35.0",
     "axios": "^1.6.8",
     "axios-mock-adapter": "^2.1.0",
     "axios-retry": "^4.5.0",
