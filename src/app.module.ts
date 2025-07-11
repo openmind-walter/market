@@ -13,15 +13,15 @@ import { LiveMatchModule } from './live-match/live-match.module';
 
 @Module({
   providers: [
-    LoggerService,
     {
       provide: APP_FILTER,
       useClass: SentryGlobalFilter,
     },
+    LoggerService,
   ],
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
     SentryModule.forRoot(),
+    ConfigModule.forRoot({ isGlobal: true }),
     BetfairModule,
     SbModule,
     ManualBmFancyModule,
