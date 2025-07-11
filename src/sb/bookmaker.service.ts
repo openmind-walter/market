@@ -53,8 +53,7 @@ export class BookMakerService {
     const sortedMarkets = this.sortBookmakers(filteredMarkets);
     let processedMarkets = this.processSettledRunnersBMMarket(sortedMarkets);
 
-    if (!process.env.API_SERVER_URL?.includes('dev'))
-      processedMarkets = processedMarkets.filter(market => market?.type !== BookmakerType.TO_WIN_THE_TOSS);
+
 
     if (filterOutClosedMarket) {
       return processedMarkets.filter(market => market.status !== BookmakerStaus.CLOSED);
