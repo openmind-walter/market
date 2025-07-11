@@ -11,12 +11,12 @@ echo "Starting build process..."
 
 
 # Run the NestJS build
-pnpm exec nest build
+npx nest build
 
 # Conditionally run Sentry sourcemaps
 if [ "$SENTRY_ENABLED" = "true" ]; then
   echo "SENTRY_ENABLED is true. Running Sentry sourcemaps..."
-  pnpm run sentry:sourcemaps
+  npm run sentry:sourcemaps
 else
   echo "SENTRY_ENABLED is not 'true'. Skipping Sentry sourcemaps."
 fi
