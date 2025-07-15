@@ -28,13 +28,11 @@ steps:
       repository_name=${branch_name}-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
 
-      # Use the actual branch name as NODE_ENV
-      NODE_ENV_ARG="--build-arg NODE_ENV=$branch_name"
-      echo "NODE_ENV passed to Docker build: $branch_name"
-      SENTRY_ARG="--build-arg SENTRY_AUTH_TOKEN=$(SENTRY_AUTH_TOKEN)"
+      SENTRY_AUTH_TOKEN_ARG=\"--build-arg SENTRY_AUTH_TOKEN=$(SENTRY_AUTH_TOKEN)\"
+      SENTRY_ENABLED_ARG=\"--build-arg SENTRY_ENABLED=true\"
 
-      echo "Building Docker image with $NODE_ENV_ARG and SENTRY_AUTH_TOKEN"
-      docker build . -t $repository_name:latest $NODE_ENV_ARG $SENTRY_ARG
+      echo \"Building Docker image...\"
+      docker build . -t $repository_name:latest $SENTRY_AUTH_TOKEN_ARG $SENTRY_ENABLED_ARG
     env:
       SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/uat') }}:
