@@ -8,7 +8,6 @@ import { BetfairModule } from './betfair/betfair.module';
 import { LoggerService } from './common';
 import { AuthMiddleware } from './common/forward.middleware';
 import { SbModule } from './sb/sb.module';
-import { ManualBmFancyModule } from './mn-bm-fancy/mn-bm-fancy.module';
 import { LiveMatchModule } from './live-match/live-match.module';
 
 @Module({
@@ -24,7 +23,6 @@ import { LiveMatchModule } from './live-match/live-match.module';
     ConfigModule.forRoot({ isGlobal: true }),
     BetfairModule,
     SbModule,
-    ManualBmFancyModule,
     LiveMatchModule,
   ],
   controllers: [AppController],
