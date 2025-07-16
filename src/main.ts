@@ -1,4 +1,4 @@
-if (process.env.NODE_ENV === 'development') {
+if (process.env.SENTRY_ENABLED === 'true') {
   import('./sentry/instrument');
 }
 import { NestFactory } from '@nestjs/core';
