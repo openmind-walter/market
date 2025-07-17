@@ -31,6 +31,7 @@ export class BookMakerService {
       const sbBM = this.processBookmakerData(cachedSB, filterOutClosedMarket, wl);
       const sbBF = this.processBookmakerData(cachedBF, filterOutClosedMarket, wl);
       const mnMarket = this.processBookmakerData(cachedMN, filterOutClosedMarket, wl);
+      console.log(cachedMN?'true':'false', filterOutClosedMarket, wl,mnField,mnHashKey, mnField)
       return [...mnMarket, ...sbBM, ...sbBF];
     } catch (error) {
       this.logger.error(
