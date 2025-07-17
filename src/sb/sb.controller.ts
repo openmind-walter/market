@@ -41,6 +41,7 @@ export class SbController {
     async getBookmakerFancy(@Param('event_id') event_id: string, @Req() req: Request & { user?: UserSession }, @Query('wl') wl?: string, @Query('skipAutoBF') skipAutoBF?: boolean) {
         try {
             const userSession = req?.user;
+            console.log('===>', wl ?? userSession?.session_domain_id, userSession?.session_domain_id)
             const fancy = await this.fancyService.getFancyEvent(event_id, wl ?? userSession?.session_domain_id);
             const bookmaker = await this.bookMakerService.getBookMakerEvent(event_id, wl ?? userSession?.session_domain_id, true, skipAutoBF);
             const data = { bookmaker, fancy }
