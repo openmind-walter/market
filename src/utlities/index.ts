@@ -1,9 +1,9 @@
-// import { FancyEventMarket } from 'src/models/fancy';
 
-
+export function isOnDev()
+{
+    return process.env.API_SERVER_URL?.includes('dev')  || process.env.API_SERVER_URL?.includes('localhost') 
+}
 
 export * from './cachedKeys';
 
-// export function convertRecordToArray(marketsRecord: Record<string, FancyEventMarket>): FancyEventMarket[] {
-//     return Object.values(marketsRecord);
-// }
+ 
