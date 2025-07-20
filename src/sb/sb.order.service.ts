@@ -51,7 +51,7 @@ export class SbOrderService {
 
           if (bet.BETTING_TYPE != "LINE") {
             const bookMakerMarkets = await this.bookMakerService.getBookMakerEvent(bet.EVENT_ID, wl);
-            matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID);
+            matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID && bm.marketId==bet.MARKET_ID);
           }
           else {
             const fancyMarkets = await this.fancyService.getFancyEvent(bet.EVENT_ID, wl, true);
