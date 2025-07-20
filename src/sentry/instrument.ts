@@ -7,6 +7,7 @@ Sentry.init({
   dsn: process.env.SENTRY_DSN,
   integrations: [
     nodeProfilingIntegration(),
+    Sentry.vercelAIIntegration(),
     Sentry.redisIntegration(),
     Sentry.httpIntegration(),
   ],
