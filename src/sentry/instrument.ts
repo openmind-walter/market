@@ -8,7 +8,15 @@ Sentry.init({
   integrations: [
     nodeProfilingIntegration(),
     Sentry.vercelAIIntegration(),
-    Sentry.redisIntegration(),
+    Sentry.redisIntegration({
+      cachePrefixes: [
+        'sb_fancy_',
+        'sb_BM_',
+        'sb_fancy_store_',
+        'live_match_',
+        'manual_market_',
+      ],
+    }),
     Sentry.httpIntegration(),
   ],
   // Tracing
