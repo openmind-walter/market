@@ -8,6 +8,7 @@ Sentry.init({
   integrations: [
     nodeProfilingIntegration(),
     Sentry.vercelAIIntegration(),
+    Sentry.postgresIntegration(),
     Sentry.redisIntegration({
       cachePrefixes: [
         'sb_fancy_',
@@ -30,14 +31,3 @@ Sentry.init({
   // For example, automatic IP address collection on events
   sendDefaultPii: true,
 });
-
-// Profiling happens automatically after setting it up with `Sentry.init()`.
-// All spans (unless those discarded by sampling) will have profiling data attached to them.
-Sentry.startSpan(
-  {
-    name: 'My Span',
-  },
-  () => {
-    // The code executed here will be profiled
-  },
-);
