@@ -3,9 +3,10 @@ import { MarketCatalogService } from 'src/betfair/services/market-catalog.servic
 import { LoggerService } from 'src/common/logger.service';
 import configuration from 'src/configuration';
 import { MarketEvent } from 'src/models';
-import { FancyMarket } from 'src/models/fancy.market';
+import { FancyMarket, FanyRunnerStaus } from 'src/models/fancy.market';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
+import { FancyMaraketStaus } from './dto/fancy.market.update.dto ';
 
 const { sbHashKey } = configuration;
 const SERVICE_ID = 'SB001'
@@ -39,22 +40,49 @@ export class FancyService {
     }
 
     async getFancyEvent(eventId: string, wl, cached?: boolean) {
-        try {
-            if (!wl) {
-                this.logger.error('User session domain ID is required', FancyService.name);
-                return [];
-            }
-            const field = cached ? CachedKeys.getFancyStoreHashField(eventId, wl, SERVICE_ID, '1') : CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
-            const cachedFancyData = await this.redisMutiService.hGet(configuration.redis.client.clientdragonfly, sbHashKey, field);
-            if (!cachedFancyData) return [];
-            let parsedData: FancyMarket = JSON.parse(cachedFancyData);
-            // Ensure we always return an array of FancyMarket
-            return Array.isArray(parsedData) ? parsedData : [parsedData];
-        } catch (error) {
-            this.logger.error(`Error fetching fancy event for eventId: ${eventId},  session domain id (wl): ${wl}: ${error.message}`, FancyService.name);
-            return [];
-        }
+  try {
+    if (!wl) {
+      this.logger.error('User session domain ID is required', FancyService.name);
+      return [];
     }
+
+    const field = cached
+      ? CachedKeys.getFancyStoreHashField(eventId, wl, SERVICE_ID, '1')
+      : CachedKeys.getFancyHashField(eventId, wl, SERVICE_ID, '1');
+
+    const cachedFancyData = await this.redisMutiService.hGet(
+      configuration.redis.client.clientdragonfly,
+      sbHashKey,
+      field
+    );
+
+    if (!cachedFancyData) return [];
+
+    const parsedData = JSON.parse(cachedFancyData);
+
+    const fancyMarkets: FancyMarket[] = Array.isArray(parsedData)
+      ? parsedData
+      : [parsedData];
+
+    for (const market of fancyMarkets) {
+      if (Array.isArray(market.runners)) {
+        market.runners = market.runners.filter(
+          (r) => r.status !== FanyRunnerStaus.CLOSED
+        );
+      } else {
+        market.runners = [];
+      }
+    }
+
+    return fancyMarkets;
+  } catch (error) {
+    this.logger.error(
+      `Error fetching fancy event for eventId: ${eventId}, session domain id (wl): ${wl}: ${error.message}`,
+      FancyService.name
+    );
+    return [];
+  }
+}
 
 
 
