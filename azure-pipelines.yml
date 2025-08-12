@@ -19,8 +19,6 @@ pool:
 steps:
   - checkout: self
   - script: |
-      echo "Listing root folder to confirm location:"
-      ls -la
       SHORT_COMMIT=$(git rev-parse --short HEAD)
       echo "##vso[task.setvariable variable=SHORT_COMMIT]$SHORT_COMMIT"
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
@@ -29,9 +27,18 @@ steps:
       repo_name=$(echo $(Build.Repository.Name) | cut -d'/' -f2)
       repository_name=${branch_name}-$repo_name
       echo "##vso[task.setvariable variable=REPOSITORY_NAME]$repository_name"
-      docker build . -t $repository_name:latest
+
+      echo "Building Docker image..."
+      # Automatically enable Sentry for the dev branch
+      if [ "$branch_name" = "dev" ]; then
+        echo "Sentry is ENABLED for branch: $branch_name"
+        docker build . -t $repository_name:latest --build-arg SENTRY_ENABLED=true --build-arg SENTRY_AUTH_TOKEN=$(SENTRY_AUTH_TOKEN)
+      else
+        echo "Sentry is DISABLED for branch: $branch_name"
+        docker build . -t $repository_name:latest --build-arg SENTRY_ENABLED=false
+      fi
     env:
-          SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
+      SENTRY_AUTH_TOKEN: $(SENTRY_AUTH_TOKEN)
   - ${{ if eq(variables['Build.SourceBranch'], 'refs/heads/uat') }}:
       - task: ECRPushImage@1
         inputs:

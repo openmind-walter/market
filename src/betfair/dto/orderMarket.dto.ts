@@ -63,7 +63,7 @@ export const mapToOrderMarketDto = (data: OrderMarket[]): OrderMarketDto[] => {
                 sortPriority: runner.sortPriority
             }
             return foramtMarketRunner(market.DESCRIPTION.bettingType, market.MARKETNAME, maketRunner as Runner);
-        }),
+        }).sort((a, b) => a?.sortPriority - b?.sortPriority),
         venue: market.VENUE,
     }));
 };

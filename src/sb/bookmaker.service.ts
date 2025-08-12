@@ -20,7 +20,7 @@ export class BookMakerService {
       const client = configuration.redis.client.clientdragonfly;
       const sbField = CachedKeys.getBookMakerHashField(eventId, wl, sb_service_id, '');
       const bfField = CachedKeys.getBookMakerHashField(eventId, wl, bf_bm_service_id, '');
-      const mnField = CachedKeys.getMaualMarketHashField(eventId, wl, mn_service_id, '');
+      const mnField = CachedKeys.getMaualMarketHashField(eventId,1, mn_service_id, '');
 
       const [cachedSB, cachedBF, cachedMN] = await Promise.all([
         this.redisMutiService.hGetStartWith(client, sbHashKey, sbField) as Promise<BookmakerMarket[]>,

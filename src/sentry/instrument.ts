@@ -1,12 +1,33 @@
-// Import with `const Sentry = require("@sentry/nestjs");` if you are using CJS
 import * as Sentry from '@sentry/nestjs';
+import { nodeProfilingIntegration } from '@sentry/profiling-node';
 
-if (process.env.NODE_ENV === 'development') {
-  Sentry.init({
-    dsn: process.env.SENTRY_DSN,
+Sentry.setTag('service', 'market_service');
 
-    // Setting this option to true will send default PII data to Sentry.
-    // For example, automatic IP address collection on events
-    sendDefaultPii: true,
-  });
-}
+Sentry.init({
+  dsn: process.env.SENTRY_DSN,
+  integrations: [
+    nodeProfilingIntegration(),
+    Sentry.vercelAIIntegration(),
+    Sentry.postgresIntegration(),
+    Sentry.redisIntegration({
+      cachePrefixes: [
+        'sb_fancy_',
+        'sb_BM_',
+        'sb_fancy_store_',
+        'live_match_',
+        'manual_market_',
+      ],
+    }),
+    Sentry.httpIntegration(),
+  ],
+  // Tracing
+  tracesSampleRate: 1.0, //  Capture 100% of the transactions
+  // Set sampling rate for profiling - this is evaluated only once per SDK.init call
+  profileSessionSampleRate: 1.0,
+  // Trace lifecycle automatically enables profiling during active traces
+  profileLifecycle: 'trace',
+
+  // Setting this option to true will send default PII data to Sentry.
+  // For example, automatic IP address collection on events
+  sendDefaultPii: true,
+});
