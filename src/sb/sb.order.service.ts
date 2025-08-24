@@ -7,16 +7,17 @@ import { BookMakerService } from './bookmaker.service';
 import { FancyService } from './fancy.service';
 import { FancyMarket } from 'src/models/fancy.market';
 import { BookmakerMarket } from 'src/models/bookmaker';
-
+import { MarketCatalogService } from 'src/betfair/services/market-catalog.service';
 
 @Injectable()
 export class SbOrderService {
 
   constructor(
-  @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance,
+    @Inject('AXIOS_POOL_INSTANCE') private readonly axios: AxiosInstance,
     private logger: LoggerService,
     private bookMakerService: BookMakerService,
-    private fancyService: FancyService
+    private fancyService: FancyService,
+    private marketCatalogService: MarketCatalogService
   ) { }
 
 
@@ -48,16 +49,23 @@ export class SbOrderService {
       const pendingBetsWithDetails = await Promise.all(
         userPendingBets.map(async (bet) => {
           let matchingMarket: FancyMarket | BookmakerMarket | null = null;
+          let dbMarket = null
 
           if (bet.BETTING_TYPE != "LINE") {
             const bookMakerMarkets = await this.bookMakerService.getBookMakerEvent(bet.EVENT_ID, wl);
-            matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID && bm.marketId==bet.MARKET_ID);
+            matchingMarket = bookMakerMarkets?.find(bm => bm.providerId == bet.PROVIDER_ID && bm.marketId == bet.MARKET_ID);
+
           }
           else {
             const fancyMarkets = await this.fancyService.getFancyEvent(bet.EVENT_ID, wl, true);
             matchingMarket = fancyMarkets?.find(f => f.providerId == bet.PROVIDER_ID);
           }
-          if (!matchingMarket) return null;
+          if (!matchingMarket) {
+            dbMarket = (await this.marketCatalogService.fetchOrderMarkets([bet.MARKET_ID]))[0]
+            if (dbMarket)
+              console.log('Could not find matching market for bet:', bet.MARKET_ID, bet.PROVIDER_ID, bet.BETTING_TYPE, dbMarket?.marketId, dbMarket?.name);
+          }
+          // return null;
           return {
             ...SB_USER_PlaceBetDto.mapPendingBetToBetOrder(bet, matchingMarket.descriptionPrefix),
             marketName: (matchingMarket as BookmakerMarket)?.name ?? "Runs",
