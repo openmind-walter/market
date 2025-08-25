@@ -10,7 +10,7 @@ export class RedisMultiService implements OnModuleDestroy {
   constructor() {
     // this.initializeClient(configuration.redis.client.clientFrontEndSub, process.env.REDIS_FE_URL);
     this.initializeClient(configuration.redis.client.clientFrontEnd, process.env.REDIS_FE_URL);
-    this.initializeClient(configuration.redis.client.clientdragonfly, process.env.DRAGONFLY_URL);
+    this.initializeClient(configuration.redis.client.clientBackend, process.env.REDIS_BE_URL);
     // Add more clients as needed
   }
 

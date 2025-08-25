@@ -16,6 +16,7 @@ export class AuthMiddleware implements NestMiddleware {
     });
   }
   async use(req: Request & { user?: UserSession; userIP?: string | string[] }, res: Response, next: NextFunction) {
+        return next();
     // const startTotal = Date.now();
     try {
       // let clientIp = req.headers['x-forwarded-for'] || req.socket.remoteAddress || null;
