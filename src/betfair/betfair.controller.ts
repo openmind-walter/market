@@ -13,7 +13,7 @@ import {
   ValidationPipe
 } from '@nestjs/common';
 
-import { ApiParam, ApiQuery, ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ApiMessage, ApiResponseDto } from 'src/common';
 import { GetSportsMatchOddsAndWinHighlightsQueryDto } from './dto/getMarkets';
 import { MarketCatalogService } from './services/market-catalog.service';
@@ -221,12 +221,60 @@ export class BetfairController {
   @ApiQuery({ name: 'eventIds', required: false, description: 'Event IDs (optional)' })
   @ApiQuery({ name: 'marketIds', required: false, description: 'Market IDs (optional)' })
   @ApiQuery({ name: 'eventTypeIds', required: false, description: 'Event Type IDs (optional)' })
+  @ApiQuery({ name: 'id', required: false, description: 'place bet id' })
   @ApiQuery({ name: 'getFromSource', required: false, description: 'whether to get From source or not' })
+  @ApiQuery({ name: 'id', required: false, description: 'place bet id' })
   async getlistCurrentOrdersOfUser(@Req() req: Request & { user?: UserSession }, @Query('eventIds') eventIds?: string,
     @Query('marketIds') marketIds?: string, @Query('eventTypeIds') eventTypeIds?: string, @Query() locaFilter?: Localefilter, @Query('getFromSource') getFromSource?: boolean,) {
     try {
       const userSession = req?.user;
       const response = await this.orderService.getlistCurrentOrdersOfUser(userSession, eventIds, marketIds, eventTypeIds, locaFilter?.locale, getFromSource);
+      return new ApiResponseDto(ApiMessage.SUCCESS, response);
+    } catch (err) {
+      return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');
+    }
+  }
+
+
+  @Get('current-user-order/:id')
+  @ApiOperation({ summary: 'Get current user order by ID' })
+  @ApiParam({
+    name: 'id',
+    required: true,
+    description: 'Order (Place Bet) ID',
+    type: String,
+  })
+  @ApiQuery({
+    name: 'locale',
+    required: false,
+    description: 'Optional locale for localization',
+    type: String,
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully retrieved order',
+    type: ApiResponseDto, // Ideally, ApiResponseDto<OrderDto>
+  })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad Request',
+  })
+  @ApiResponse({
+    status: 500,
+    description: 'Internal Server Error',
+  })
+  async getCurrentUserOrderById(
+    @Req() req: Request & { user?: UserSession },
+    @Param('id') id: string,
+    @Query() locaFilter: Localefilter,
+  ) {
+    try {
+      const userSession = req?.user;
+      const response = await this.orderService.getCurrentUserOrderById(
+        userSession,
+        id,
+        locaFilter?.locale,
+      );
       return new ApiResponseDto(ApiMessage.SUCCESS, response);
     } catch (err) {
       return new ApiResponseDto(ApiMessage.ERROR, 'Something went wrong');

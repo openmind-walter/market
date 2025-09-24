@@ -6,7 +6,6 @@ import { MarketEvent } from 'src/models';
 import { FancyMarket, FanyRunnerStaus } from 'src/models/fancy.market';
 import { RedisMultiService } from 'src/redis/redis.multi.service';
 import { CachedKeys } from 'src/utlities';
-import { FancyMaraketStaus } from './dto/fancy.market.update.dto ';
 
 const { sbHashKey } = configuration;
 const SERVICE_ID = 'SB001'
