@@ -27,6 +27,8 @@ export class PendingBet {
     PERSISTENCE_TYPE?: string;
     NORMALIZED_PRICE: number;
     USER_ID?: string;
+    STAKE_MATCHED?: string;
+    STAKE_REMAINING?: string;
 }
 
 

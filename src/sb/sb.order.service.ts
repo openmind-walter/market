@@ -124,6 +124,8 @@ export class SbOrderService {
                 (matchingMarket as FancyMarket)?.topic,
             }
             : {}),
+          stakeMatched:bet?.STAKE_MATCHED? Number(bet?.STAKE_MATCHED):0,
+          stakeRemaining:bet?.STAKE_REMAINING? Number(bet?.STAKE_REMAINING):0,
         };
       })
     );
