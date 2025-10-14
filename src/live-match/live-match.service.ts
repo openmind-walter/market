@@ -15,7 +15,7 @@ export class LiveMatchService {
         try {
             const results = await Promise.all(PROVIDERS.map(async (provider) => {
                 const field = CachedKeys.getLiveMatchEventHashField(provider, eventId);
-                const liveMatchData = await this.redisMutiService.hGet(redis.client.clientdragonfly, liveMatchKey, field);
+                const liveMatchData = await this.redisMutiService.hGet(redis.client.clientBackend, liveMatchKey, field);
                 return { [provider]: liveMatchData ? JSON.parse(liveMatchData) : null };
             }));
             const mergedResults = results.reduce((acc, curr) => ({ ...acc, ...curr }), {});

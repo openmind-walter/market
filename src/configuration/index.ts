@@ -9,7 +9,7 @@ export default {
   },
   redis: {
     client: {
-      clientdragonfly: 'dragonflyClient',
+      clientBackend: process.env.REDIS_BE_URL + "_redis_BE",
       clientFrontEnd: process.env.REDIS_FE_URL + "_redis_FE"
     }
   },
@@ -18,5 +18,5 @@ export default {
   bf_bm_service_id: 'BF001',
   liveMatchKey: 'live_match',
   mn_service_id: 'MN001',
-   mnHashKey: 'mn_hash_set',
+  mnHashKey: 'mn_hash_set',
 }

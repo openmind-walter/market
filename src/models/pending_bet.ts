@@ -1,6 +1,3 @@
-import { BetStatus, MarketStatus } from "./bfApiTypes";
-
-
 export class PendingBet {
     ID: string;
     BF_BET_ID: string;
@@ -25,6 +22,13 @@ export class PendingBet {
     PLACED_ON: string;
     F_ODDS?: number;
     MATCHED_ON?: string;
+    HANDICAP?: number;
+    SIZE_LAPSED?: number;
+    PERSISTENCE_TYPE?: string;
+    NORMALIZED_PRICE: number;
+    USER_ID?: string;
+    STAKE_MATCHED?: string;
+    STAKE_REMAINING?: string;
 }
 
 
